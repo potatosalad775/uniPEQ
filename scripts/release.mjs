@@ -11,15 +11,22 @@
 //
 // Needs a main that's clean but for CHANGELOG.md and up to date with origin, the GitHub CLI signed
 // in (`gh auth login`), and a `## vX.Y.Z [YYYY-MM-DD]` entry in CHANGELOG.md, committed or not: it
-// goes into the version commit and becomes the release's notes on GitHub and Play.
+// goes into the version commit and becomes the release's notes on GitHub and Play, and (as
+// fastlane/…/changelogs/<versionCode>.txt, written here) on F-Droid and IzzyOnDroid.
 
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
-import { PLAY_NOTES_LIMIT, changelogNotes, readChangelog } from './changelog.js';
+import {
+	PLAY_NOTES_LIMIT,
+	changelogNotes,
+	readChangelog,
+	storeChangelogPath,
+	versionCode
+} from './changelog.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const windows = process.platform === 'win32';
@@ -128,6 +135,21 @@ if (!has('yes')) {
 // and the changelog entry belongs in the same commit.
 const message = `chore(release): ${tag}`;
 step(`npm version ${version}`, 'npm', ['version', version, '--no-git-tag-version']);
+// F-Droid's update check reads versions by regex, so package.json spells the code out too
+// (build.gradle refuses a mismatch), and the stores read the notes from a file named after it.
+const packagePath = join(root, 'package.json');
+const packageText = readFileSync(packagePath, 'utf8');
+const withCode = packageText.replace(/("versionCode": )\d+/, `$1${versionCode(version)}`);
+if (withCode === packageText) fail('package.json has no "versionCode" to update.');
+writeFileSync(packagePath, withCode);
+const storeNotes = storeChangelogPath(version);
+mkdirSync(dirname(join(root, storeNotes)), { recursive: true });
+writeFileSync(
+	join(root, storeNotes),
+	`${notes}
+`
+);
+step('Stage the store notes', 'git', ['add', '--', storeNotes]);
 step('Commit', 'git', [
 	'commit',
 	'-m',
@@ -135,7 +157,8 @@ step('Commit', 'git', [
 	'--',
 	'package.json',
 	'package-lock.json',
-	'CHANGELOG.md'
+	'CHANGELOG.md',
+	storeNotes
 ]);
 step('Tag', 'git', ['tag', '-a', tag, '-m', message]);
 const push = ['push', '--atomic', 'origin', 'main', `refs/tags/${tag}`];

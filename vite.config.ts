@@ -19,7 +19,11 @@ const pkg = JSON.parse(
 // When two loads straddle a millisecond, index.html and the client chunks disagree on the
 // `__sveltekit_*` global and the page boots blank. Workers inherit process.env, so the first
 // load's value wins everywhere. (Same fix as modernGraphTool.)
-process.env.UNIPEQ_BUILD_VERSION ??= Date.now().toString();
+// The sideload APK takes the app's version instead of a time: F-Droid and IzzyOnDroid rebuild it
+// and ship ours only if theirs is byte-identical. Nothing in the app reads the name there (the
+// service worker that names its cache after it is web-only).
+process.env.UNIPEQ_BUILD_VERSION ??=
+	process.env.VITE_DISTRIBUTION === 'github' ? pkg.version : Date.now().toString();
 
 export default defineConfig({
 	define: {

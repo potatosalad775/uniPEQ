@@ -9,6 +9,11 @@ def versionParts = (appVersion =~ /^(\d+)\.(\d+)\.(\d+)/)
 if (!versionParts.find()) throw new GradleException("package.json version '$appVersion' is not MAJOR.MINOR.PATCH")
 def (major, minor, patch) = (1..3).collect { versionParts.group(it) as int }
 if (minor > 99 || patch > 99) throw new GradleException("versionCode scheme needs MINOR and PATCH ≤ 99 ($appVersion)")
+def appVersionCode = major * 10000 + minor * 100 + patch
+// package.json also spells the code out (`npm run release` writes it): F-Droid's update check reads
+// versions by regex and can't follow the arithmetic. The two must agree.
+def declaredVersionCode = new JsonSlurper().parse(rootProject.file('../package.json')).versionCode
+if (declaredVersionCode != appVersionCode) throw new GradleException("package.json versionCode is $declaredVersionCode, but version $appVersion makes $appVersionCode")
 
 // `-Psideload` (`npm run android:release -- --sideload`): the APK attached to GitHub releases. It's
 // its own app (`.sideload` id), so it installs beside the Play one and Play Protect doesn't take it
@@ -31,7 +36,7 @@ android {
         applicationId sideload ? "kr.potatosalad775.unipeq.sideload" : "kr.potatosalad775.unipeq"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode major * 10000 + minor * 100 + patch
+        versionCode appVersionCode
         versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -50,9 +55,19 @@ android {
             }
         }
     }
+    // AGP's dependency list is a blob in the signing block that only Google can read: F-Droid and
+    // IzzyOnDroid reject it, and the Play bundle doesn't need it.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
     buildTypes {
         release {
             if (hasReleaseKey) signingConfig signingConfigs.release
+            // F-Droid and IzzyOnDroid rebuild the sideload APK and ship ours only if theirs comes
+            // out byte-identical. PNG crunching isn't; the launcher mipmaps are rendered at their
+            // final size already (`npm run icons`).
+            crunchPngs false
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
@@ -78,12 +93,3 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
-
-try {
-    def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
-        apply plugin: 'com.google.gms.google-services'
-    }
-} catch(Exception e) {
-    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
-}

@@ -177,6 +177,8 @@ release web build, and a debug APK (so a Kotlin break shows before a release doe
 
 The version lives in `package.json` only. `android/app/build.gradle` reads it: versionName
 verbatim, versionCode `MAJOR*10000 + MINOR*100 + PATCH`. Settings shows it (`__APP_VERSION__`).
+`package.json` also carries that `versionCode` as a number, which the release script writes and
+Gradle checks: F-Droid's update check reads versions by regex and can't do the arithmetic.
 `native/device-io`'s own version is internal and never changes.
 
 ```sh
@@ -186,7 +188,8 @@ npm run release -- patch|minor|major|X.Y.Z [--prerelease] [--yes]
 First write the release's entry at the top of `CHANGELOG.md`: a `## vX.Y.Z [YYYY-MM-DD]` heading
 and its lines, at most 500 characters (Play's limit for release notes). Leave it uncommitted and it
 goes into the `chore(release)` commit. It is the release's notes
-everywhere, and `scripts/changelog.js` reads it; `scripts/changelog.spec.ts` checks the file's
+everywhere (the release script copies it to `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`,
+where F-Droid and IzzyOnDroid read it), and `scripts/changelog.js` reads it; `scripts/changelog.spec.ts` checks the file's
 format, and that the version in `package.json` has an entry, in every test run.
 
 `scripts/release.mjs` needs a `main` that is clean but for `CHANGELOG.md` and up to date with

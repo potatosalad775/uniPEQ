@@ -1,6 +1,13 @@
 import { readFileSync } from 'fs';
 import { describe, expect, it } from 'vitest';
-import { PLAY_NOTES_LIMIT, changelogNotes, parseChangelog, readChangelog } from './changelog.js';
+import {
+	PLAY_NOTES_LIMIT,
+	changelogNotes,
+	parseChangelog,
+	readChangelog,
+	storeChangelogPath,
+	versionCode
+} from './changelog.js';
 
 const SAMPLE = `# CHANGELOG
 
@@ -32,6 +39,13 @@ describe('parseChangelog', () => {
 	});
 });
 
+describe('versionCode', () => {
+	it('is MAJOR*10000 + MINOR*100 + PATCH', () => {
+		expect(versionCode('1.4.1')).toBe(10401);
+		expect(versionCode('v2.10.0')).toBe(21000);
+	});
+});
+
 describe('changelogNotes', () => {
 	it('takes the version with or without its v', () => {
 		expect(changelogNotes(SAMPLE, 'v1.0.0')).toBe('- Initial release');
@@ -46,12 +60,20 @@ describe('changelogNotes', () => {
 // The release script checks the version it tags; these keep the file itself releasable.
 describe('CHANGELOG.md', () => {
 	const entries = parseChangelog(readChangelog());
+	const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 	it("has an entry for package.json's version", () => {
-		const { version } = JSON.parse(
-			readFileSync(new URL('../package.json', import.meta.url), 'utf8')
+		expect(entries.map((entry) => entry.version)).toContain(pkg.version);
+	});
+
+	// What F-Droid and IzzyOnDroid read at the tag; `npm run release` writes both.
+	it("matches package.json's versionCode and the store notes for its version", () => {
+		expect(pkg.versionCode).toBe(versionCode(pkg.version));
+		const notes = readFileSync(
+			new URL(`../${storeChangelogPath(pkg.version)}`, import.meta.url),
+			'utf8'
 		);
-		expect(entries.map((entry) => entry.version)).toContain(version);
+		expect(notes.trim()).toBe(changelogNotes(readChangelog(), pkg.version));
 	});
 
 	it('has notes in every entry, short enough for Play, each version once', () => {

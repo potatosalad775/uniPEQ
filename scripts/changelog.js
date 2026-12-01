@@ -60,6 +60,27 @@ export function changelogNotes(text, version) {
 	return parseChangelog(text).find((entry) => entry.version === wanted)?.notes ?? null;
 }
 
+/**
+ * Android's versionCode for `version`: MAJOR*10000 + MINOR*100 + PATCH, the scheme in
+ * android/app/build.gradle.
+ *
+ * @param {string} version
+ */
+export function versionCode(version) {
+	const [major, minor, patch] = version.replace(/^v/, '').split('.').map(Number);
+	return major * 10000 + minor * 100 + patch;
+}
+
+/**
+ * Where F-Droid and IzzyOnDroid read a version's "What's new" from, at the release's tag: a file
+ * named after its versionCode. English only, like the entry.
+ *
+ * @param {string} version
+ */
+export function storeChangelogPath(version) {
+	return `fastlane/metadata/android/en-US/changelogs/${versionCode(version)}.txt`;
+}
+
 /** @param {string} [path] */
 export function readChangelog(path = CHANGELOG_PATH) {
 	return readFileSync(path, 'utf8');
