@@ -28,6 +28,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(LinkPlugin.class);
+        registerPlugin(InstallSourcePlugin.class);
         super.onCreate(savedInstanceState);
         // The splash's colour (light or dark with the system) until the page paints its own, rather
         // than the WebView's blank canvas, which is black in dark mode.

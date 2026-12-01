@@ -459,6 +459,8 @@ the client bundle's module graph, Android libraries listed by hand and shown onl
 - **Android updates:** Play updates its installs. The sideload APK (`distribution` = `github` in
   `platform/build.ts`) asks GitHub's `releases/latest` at launch and on resume, at most every 6 h
   (`platform/release-updates.ts`, `services/release-check.ts`), and offers the release page.
+  F-Droid ships that same APK, so the check is skipped when a store client installed it
+  (`platform/install-source.ts`, from the app module's `InstallSource` plugin).
 - **Unsupported environments:** `platform/environment.ts` decides by capability (the app, or
   `'hid' in navigator`, which `canConnectUsb` reads) and uses the user agent only to pick the
   advice: an Android browser is sent to the app, iOS is told it can't work, other desktop browsers
