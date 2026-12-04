@@ -12,6 +12,22 @@ const svelteConfig = (await loadConfig('./', { traverse: false }))?.config;
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 
+const capacitorMessage =
+	'Capacitor stays in src/lib/platform and src/lib/transports/native. Export a function from there that is a no-op on the web, so callers never branch on the platform.';
+
+/** Writes to eqStore or into what it holds: `=`, `++`, and a Svelte `bind:`. */
+const eqStoreWrites = [
+	"AssignmentExpression[left.object.name='eqStore']",
+	"AssignmentExpression[left.object.object.name='eqStore']",
+	"AssignmentExpression[left.object.object.object.name='eqStore']",
+	"UpdateExpression[argument.object.name='eqStore']",
+	"SvelteDirective[kind='Binding'] > MemberExpression[object.name='eqStore']"
+].map((selector) => ({
+	selector,
+	message:
+		'Edit the EQ through an eqStore method (update, add, remove, replace, load, open, …): each is an undo step. An assignment skips the history.'
+}));
+
 export default defineConfig(
 	includeIgnoreFile(gitignorePath),
 	{
@@ -51,6 +67,31 @@ export default defineConfig(
 		rules: {
 			// `let { open = $bindable(false) } = $props()` reads as a dead initializer to this rule.
 			'no-useless-assignment': 'off'
+		}
+	},
+	{
+		files: ['src/**'],
+		ignores: ['src/lib/stores/eq-store.svelte.ts'],
+		rules: { 'no-restricted-syntax': ['error', ...eqStoreWrites] }
+	},
+	{
+		files: ['src/**'],
+		ignores: ['src/lib/platform/**', 'src/lib/transports/native/**', '**/*.spec.ts'],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{ patterns: [{ group: ['@capacitor/*', 'uni-peq-device-io'], message: capacitorMessage }] }
+			],
+			// no-restricted-imports doesn't see import(). This replaces the block above for these
+			// files, so it repeats the eqStore selectors.
+			'no-restricted-syntax': [
+				'error',
+				...eqStoreWrites,
+				{
+					selector: 'ImportExpression[source.value=/^(@capacitor\\u002F|uni-peq-device-io$)/]',
+					message: capacitorMessage
+				}
+			]
 		}
 	}
 );

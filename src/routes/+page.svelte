@@ -87,7 +87,7 @@
 			{/if}
 		</div>
 		{#if hasDevice}
-			<PageBody class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto py-4 wide:pt-0 wide:pl-0">
+			<PageBody class="flex min-h-0 flex-1 flex-col gap-4 py-4 wide:pt-0 wide:pl-0">
 				<div class="divide-y divide-base-content/10 rounded-xl bg-base-100">
 					<EqControl />
 					<EqSettings />

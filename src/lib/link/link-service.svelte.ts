@@ -18,7 +18,6 @@
  * Reached through dynamic `import()` (`loadLinkService`), so the link client stays out of the boot
  * bundle.
  */
-import { App } from '@capacitor/app';
 import { flushSync, untrack } from 'svelte';
 import {
 	FILTER_TYPES,
@@ -55,6 +54,7 @@ import * as m from '#lib/paraglide/messages.js';
 import { appState } from '#lib/platform/app-state.svelte.js';
 import {
 	backgroundRestricted,
+	onAppUrl,
 	onNativeUnlink,
 	startLinkService,
 	stopLinkService,
@@ -718,10 +718,7 @@ class LinkService {
 		} catch {
 			// No storage, no marker.
 		}
-		void App.addListener('appUrlOpen', ({ url }) => this.open(url));
-		void App.getLaunchUrl()
-			.then((launch) => launch?.url && this.open(launch.url))
-			.catch(() => {});
+		onAppUrl((url) => this.open(url));
 	}
 
 	/**

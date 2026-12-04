@@ -4,21 +4,10 @@ A device that doesn't connect, or limits that look wrong, belongs in
 [eqcaps](https://github.com/potatosalad775/eqcaps/issues): it holds the device data and the
 protocols (the device panel links there). This file is about the app itself.
 
-- How the app is built: [ARCHITECTURE.md](ARCHITECTURE.md).
-- Code conventions: [CLAUDE.md](CLAUDE.md) (written for coding agents, but it is the style guide).
+- Code conventions are checked, not written down: `npm run lint` and `src/conventions.spec.ts` name
+  a broken rule and its reason.
 - Shared UI and device code comes from [modernGraphTool](https://github.com/potatosalad775/modernGraphTool);
   copied files name their source path and commit in a header comment.
-
-## How it fits together
-
-- **Device data** comes from the eqcaps CDN, cached on the device and refreshed on each launch; a
-  bundled snapshot covers an offline first launch.
-- **Protocols** are `@potatosalad775/eqcaps-device-bridge`. The Android plugin
-  (`native/device-io`) only moves bytes; it knows nothing about any vendor.
-- **Every write is fitted** to the device's limits first, and anything that had to change is shown
-  before it's written. Nothing is clamped silently.
-
-The source layout and the rules behind each part are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Setup
 
@@ -148,8 +137,7 @@ Windows), or open `android/` in Android Studio.
   Adoptium; foojay has no JetBrains 21. Regenerate with
   `./gradlew updateDaemonJvm --jvm-version=21 --jvm-vendor=azul`.
 - **`native/device-io`** is the app's own Capacitor plugin (Kotlin). It stays protocol-free: device
-  bytes belong in eqcaps handlers. Its TS typings live in `src/lib/transports/native/device-io.ts`;
-  keep them in step with `DeviceIoPlugin.kt`.
+  bytes belong in eqcaps handlers. Its TS typings live in `src/lib/transports/native/device-io.ts`.
 - **HID spike:** `npm run android:hid-spike -- --bands 8` runs a raw eqcaps handler pull through the
   plugin on the running debug app (adb + DevTools protocol → `window.uniPeqHidSpike`).
 - When a native dependency changes, recheck the hand-written Android list in

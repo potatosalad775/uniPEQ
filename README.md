@@ -82,7 +82,6 @@ npm run android    # build, install and start the debug app on a connected phone
 ```
 
 - Setup, tests, the Android toolchain, CI and releases: [CONTRIBUTING.md](CONTRIBUTING.md).
-- How the app is built: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## License
 
