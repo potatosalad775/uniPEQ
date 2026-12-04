@@ -100,4 +100,31 @@ describe('switching to a value Device EQ does not offer', () => {
 		await devicePeqService.switchTo('on');
 		expect(setEnabled.mock.calls).toEqual([[true, 2], [false], [true, 1]]);
 	});
+
+	/** A device with presets and no EQ switch: Device EQ only picks what Read and Write reach. */
+	function withoutSwitch() {
+		const slots = [
+			{ id: 1, name: 'One', writable: true },
+			{ id: 2, name: 'Two', writable: true }
+		];
+		const conn = fakeConnection(hardwareProfile('dac', { bandCount: 8 }), { slots });
+		devicePeqStore.setConnected(conn, 2, null);
+		return vi.spyOn(conn.device, 'pull');
+	}
+
+	it.each(['on', 'off', 'p99'])(
+		'leaves a device without a switch on its preset for %j',
+		async (value) => {
+			const pull = withoutSwitch();
+			await devicePeqService.switchTo(value);
+			expect(devicePeqStore.activeSlot).toBe(2);
+			expect(pull).not.toHaveBeenCalled();
+		}
+	);
+
+	it('still aims a device without a switch at a listed preset', async () => {
+		withoutSwitch();
+		await devicePeqService.switchTo('p1');
+		expect(devicePeqStore.activeSlot).toBe(1);
+	});
 });
