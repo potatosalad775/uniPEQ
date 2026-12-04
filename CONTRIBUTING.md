@@ -4,9 +4,8 @@ A device that doesn't connect, or limits that look wrong, belongs in
 [eqcaps](https://github.com/potatosalad775/eqcaps/issues): it holds the device data and the
 protocols (the device panel links there). This file is about the app itself.
 
-- How the app is built: [ARCHITECTURE.md](ARCHITECTURE.md).
-- Code conventions: [AGENTS.md](AGENTS.md) (written for coding agents, but it is the style guide);
-  the lints and `src/conventions.spec.ts` check the rest.
+- Code conventions are checked, not written down: `npm run lint` and `src/conventions.spec.ts` name
+  a broken rule and its reason.
 - Shared UI and device code comes from [modernGraphTool](https://github.com/potatosalad775/modernGraphTool);
   copied files name their source path and commit in a header comment.
 
