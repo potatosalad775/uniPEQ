@@ -3,6 +3,7 @@
  * foreground service with its notification, keep-visible, and a wake lock around device commands.
  * Every export is a no-op on the web, where a tab has no service to start.
  */
+import { App } from '@capacitor/app';
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { isNative } from './native';
 
@@ -71,4 +72,13 @@ export function onNativeUnlink(listener: () => void): () => void {
 	if (!isNative) return () => {};
 	const handle = Link.addListener('unlink', listener);
 	return () => void handle.then((h) => h.remove());
+}
+
+/** The URL the app was launched with, then every one it is opened with while it runs. */
+export function onAppUrl(listener: (url: string) => void): void {
+	if (!isNative) return;
+	void App.addListener('appUrlOpen', ({ url }) => listener(url));
+	void App.getLaunchUrl()
+		.then((launch) => launch?.url && listener(launch.url))
+		.catch(() => {});
 }

@@ -52,5 +52,37 @@ export default defineConfig(
 			// `let { open = $bindable(false) } = $props()` reads as a dead initializer to this rule.
 			'no-useless-assignment': 'off'
 		}
+	},
+	{
+		files: ['src/**'],
+		ignores: ['src/lib/platform/**', 'src/lib/transports/native/**', '**/*.spec.ts'],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						{
+							group: ['@capacitor/*', 'uni-peq-device-io'],
+							message:
+								'Capacitor stays in src/lib/platform and src/lib/transports/native. Export a function from there that is a no-op on the web, so callers never branch on the platform.'
+						}
+					]
+				}
+			]
+		}
+	},
+	{
+		files: ['src/**'],
+		ignores: ['src/lib/stores/eq-store.svelte.ts'],
+		rules: {
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector: "AssignmentExpression[left.object.name='eqStore']",
+					message:
+						'Edit the EQ through an eqStore method (update, add, remove, replace, load, open, …): each is an undo step. An assignment skips the history.'
+				}
+			]
+		}
 	}
 );

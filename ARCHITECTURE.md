@@ -84,68 +84,19 @@
 Rules:
 - **Protocols and device data are eqcaps'.** The app never encodes a byte; the Kotlin plugin moves
   bytes and knows no vendor.
-- **Boot bundle:** only `eqcaps-core` may be in it. `device-peq/connect.ts`, the bridge, the client
-  and the embedded snapshot are reached through dynamic `import()`.
-- **Capacitor stays in `src/lib/platform/` and `src/lib/transports/native/`.** Every platform export
-  is a no-op on the web, so callers don't branch.
-- **eqcaps comes from npm.** To try unreleased eqcaps changes, install the tarballs from
-  `npm run release -- <version> --pack` in eqcaps, never a `file:` link. Pin caret ranges and read
-  eqcaps' changelog and DECISIONS before a bump (0.x breaks).
+- **Platform exports are no-ops on the web** (`src/lib/platform/`, `src/lib/transports/native/`), so
+  callers don't branch.
+- **eqcaps is 0.x:** pin caret ranges and read its changelog and DECISIONS before a bump.
 - **Reuse from modernGraphTool is copy-and-adapt.** Copied files (atoms, `device-peq/`) name their
   source path and commit in a header comment so they can be diffed against upstream; there is no
   shared package. Copied code is adapted to this app's model (eqcaps type codes, no channel), not
   the other way round.
 
-### Source layout
-
-```
-src/
-├── routes/                 # +page.svelte (EQ), presets/, settings/; ssr = false
-├── service-worker/         # web build's offline cache (registered by platform/pwa)
-└── lib/
-    ├── components/
-    │   ├── atoms/          # Button, Switch, ListRow, Sheet, Menu, Slider, … (from modernGraphTool)
-    │   ├── layout/         # AppShell (tab bar ↔ side rail), PageHeader, Toast, BuildBadge
-    │   ├── eq/             # EqAppBar, EqGraph, BandList / BandEditor / BandSheet, Preamp*
-    │   ├── device/         # DeviceChip, DevicePanel, DeviceSheet, SyncBar, Review / Push dialogs
-    │   ├── link/           # LinkSheet (code), LinkApprovalDialog, LinkBatteryDialog
-    │   ├── presets/        # PresetsPanel, picker / save / edit dialogs
-    │   └── settings/       # LogDialog, licenses
-    ├── device-peq/         # connect, device-eqs, push-plan, sync-status, panel-status, preset-fit, errors, demo
-    ├── link/               # the modernGraphTool link: store, service, bar status, self-check
-    ├── eq/                 # model, biquad, eq-constraint, eq-preamp, preset-file, eq-apo, graph-scale, nudge
-    ├── services/           # device-peq-service, eqcaps-client, preset-storage, undo-redo-stack, logger
-    ├── stores/             # rune-class stores (§8.4)
-    ├── platform/           # back button, system bars, app state, link, pwa, haptics, save-file, build, release updates
-    ├── transports/native/  # DeviceIo typings, native HidTransport, HID report descriptor parser
-    ├── styles/theme.css    # semantic colour tokens
-    └── data/               # eqcaps-bundle.json (offline snapshot)
-messages/                   # Paraglide strings: en.json, ko.json
-native/device-io/           # Capacitor plugin `uni-peq-device-io` (Kotlin, Android only)
-android/                    # Capacitor Android project
-scripts/                    # android install / release / HID spike, release, data snapshot, icons, licenses
-```
-
 ---
 
 ## 4. Devices and transports
 
-### 4.1 Transport interfaces
-
-Handlers see only the bridge's two interfaces (`eqcaps-device-bridge/src/transport.ts`):
-
-- **`HidTransport`**: `vendorId`, `productId`, `productName`, `collections` (from the report
-  descriptor), `sendReport`, `sendFeatureReport`, `receiveFeatureReport`, `onInputReport`, `close`.
-- **`StreamTransport`** (`kind: 'serial' | 'ble'`): `write`, `read(timeoutMs)`, `close`. Framing is
-  the handler's job. Not used by the app yet.
-
-| Where | HID |
-|---|---|
-| Browser | bridge `requestHidDevice` / `grantedHidDevice` (WebHID) |
-| Android | `transports/native/native-hid-transport.ts` over DeviceIo |
-| Demo | `DemoHidTransport` in `device-peq/demo.ts` |
-
-### 4.2 Connecting (`device-peq/connect.ts`)
+### 4.1 Connecting (`device-peq/connect.ts`)
 
 An identity (USB ids and product string) goes through the eqcaps client's `matchDevice` to
 profiles; the profile's `protocol` picks the handler; the bridge's `openDevice` opens it. When a
@@ -179,7 +130,7 @@ tab switches. Before a connection, the device chip (and Connect in the empty sta
 connects straight away; the device sheet opens only when the attempt needs a pick or has something
 to say.
 
-### 4.3 Device data (`services/eqcaps-client.ts`)
+### 4.2 Device data (`services/eqcaps-client.ts`)
 
 - `index.json` and profiles come from the eqcaps CDN, cached in localStorage and revalidated on
   every launch (`ttl: 0`), so a fixed or added profile reaches users without an app update. GitHub
@@ -397,13 +348,8 @@ Device controls (eqcaps `protocol.controls`: volume, gain, DAC filter, USB mode,
 
 ## 8. UI
 
-The EQ graph is the main element; desktop and phone each get an intentional layout. One layout
-breakpoint, `wide:` (900 px): side rail and two columns above, bottom tab bar below. Touch sizing
-follows the **pointer, not the width** (`touch:` = `pointer: coarse`, 48 px targets), so a mouse
-keeps compact sizes at any width. On phones, Android patterns: switches trailing their label, whole
-rows tappable, `SelectMenu` anchored to its row for one-of-N, `Menu` for overflow, `Sheet` for
-panels, supporting text instead of `?` popovers. Colours only from the semantic tokens in
-`src/lib/styles/theme.css` (light + dark).
+The EQ graph is the main element; desktop and phone each get an intentional layout: side rail and
+two columns when wide, bottom tab bar below.
 
 ### 8.1 EQ tab
 - **Phone:** app bar (device chip, undo/redo, overflow with Load preset, Save preset, Fit), the
@@ -428,21 +374,7 @@ Theme, language (en / ko), auto-write switch, volume warning and delay (0.5–5 
 GPL text, then `virtual:third-party-licenses` (`scripts/third-party-licenses.ts`: npm packages from
 the client bundle's module graph, Android libraries listed by hand and shown only in the app).
 
-### 8.4 Stores
-- `device-peq-store`: the connection as opened, the EQ edited and the device's EQs, `connection`
-  (derived: the device viewed as that EQ), profile, presets (slots), where the device is (a
-  preset, none, or unknown) and the read / write targets, sync flags, `knownDevice` (with its
-  EQ), `unwritten`, status.
-- `eq-store`: filters, preamp, Auto preamp, selected band (of the channel on screen), the other
-  channel while apart, undo/redo history.
-- `eq-constraint-store`: per-band domains, the fitted list, `editable`; derived.
-- `preset-store`: index and bodies over `preset-storage`.
-- `settings-store`: theme, auto-write, logging; localStorage key `unipeq.settings`.
-- `notice-store`: the shell's toast.
-- `update-store`: a newer version (waiting service worker, or a GitHub release for the sideload
-  APK) for the shell's `UpdatePrompt`.
-
-### 8.5 Platform shell
+### 8.4 Platform shell
 - Tabs are routes (`/`, `/presets`, `/settings`) switched with `goto(…, { replace: true })`: no tab history.
 - Android back is a handler stack (`platform/back-button.ts`): overlays register with `onBack()`;
   the shell sends other tabs home; on home the app goes to the background (`minimizeApp`, not
@@ -479,17 +411,6 @@ the client bundle's module graph, Android libraries listed by hand and shown onl
 One local Capacitor plugin, **`DeviceIo`** (package `uni-peq-device-io`, a `file:` dependency so
 `cap sync` registers it). Kotlin only; its typings and the `HidTransport` wrapper are in
 `src/lib/transports/native/`. It moves bytes and knows no protocol.
-
-| Call / event | What it does |
-|---|---|
-| `list()` | Attached USB devices: ids, names, permission, HID interface numbers |
-| `requestPermission({ deviceName })` | The system's USB permission prompt |
-| `describe({ deviceName })` | Force-claims each HID interface and reads its report descriptor |
-| `open({ deviceName, interfaceNumber })` | Claims the interface, starts the interrupt IN loop, returns a handle |
-| `sendReport` / `sendFeatureReport` / `receiveFeatureReport` | Interrupt OUT or SET_REPORT; feature reports over control transfers |
-| `close({ handle })` | Releases the interface |
-| `inputReport` event | Interrupt IN packets, report id first on numbered reports |
-| `deviceAttached` / `deviceDetached` events | USB broadcasts |
 
 Bytes cross the bridge as base64; failures reject with code `transport`. Android may give a USB
 audio device's HID interface to the system, so the plugin claims with `force = true`.
@@ -562,19 +483,7 @@ gets a tag; then both apps bump.
 
 ---
 
-## 11. Testing
-
-- **Vitest, two projects** (`vite.config.ts`): `*.spec.ts` in Node, `*.svelte.spec.ts` in headless
-  Chromium (1280×800 by default; phone-layout specs set the viewport). Component specs load no
-  Tailwind, so they assert roles, text and behaviour, not layout.
-- **Protocols are tested in eqcaps.** The app tests what it adds: connect flows against the real
-  bridge with mocked choosers and a fake plugin, the native transport, the demo device end to end
-  through `openDevice`, the push plan, sync status, preset and APO formats, graph gestures, editor
-  domains and the stores.
-
----
-
-## 12. Not yet
+## 11. Not yet
 
 - **Serial and Bluetooth.** Whether the app takes them on is undecided. Web: Serial
   (`requestSerialPort`) and Bluetooth (`requestBleDevice`) in the connect menu; a Bluetooth serial
@@ -591,7 +500,7 @@ gets a tag; then both apps bump.
 
 ---
 
-## 13. Risks
+## 12. Risks
 
 | Risk | Mitigation |
 |---|---|
