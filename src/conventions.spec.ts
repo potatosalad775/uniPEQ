@@ -33,15 +33,16 @@ describe('source conventions', () => {
 
 	it('has one layout breakpoint, wide:', () => {
 		// Touch sizing is `touch:` (the pointer), so a second width would be a third layout.
-		expect(matches(SVELTE, /(?<![\w-])(sm|md|lg|xl|2xl):[\w[-]+/g)).toEqual([]);
+		const width = /(?<![\w-])(?:(?:max-|min-)?(?:sm|md|lg|xl|2xl)|(?:max|min)-\[[^\]]*\]):[\w[-]+/g;
+		expect(matches(SVELTE, width)).toEqual([]);
 	});
 
 	it('takes colours from the semantic tokens in theme.css', () => {
 		// A palette shade or a hex value has no dark counterpart.
 		const shade =
-			/(?<![\w-])(?:[\w-]+:)*[a-z]+-(slate|gray|zinc|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/g;
+			/(?<![\w-])(?:[\w-]+:)*(?:[a-z]+-)+(slate|gray|zinc|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/g;
 		expect(matches(SVELTE, shade)).toEqual([]);
-		expect(matches(SVELTE, /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})\b/g)).toEqual([]);
+		expect(matches(SVELTE, /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g)).toEqual([]);
 	});
 
 	it('pads for system bars with --inset-*, never a raw env()', () => {
@@ -64,7 +65,9 @@ describe('source conventions', () => {
 					axis
 						? !classes.includes(`overscroll-${axis}contain`) &&
 							!classes.includes('overscroll-contain')
-						: !/\boverscroll-(x-|y-)?contain\b/.test(classes)
+						: // No axis: it scrolls both ways.
+							!classes.includes('overscroll-contain') &&
+							!['x-', 'y-'].every((both) => classes.includes(`overscroll-${both}contain`))
 				)
 				.map(([, , classes]) => `${file}: ${classes}`)
 		);
@@ -86,7 +89,7 @@ describe('source conventions', () => {
 		// A comment states the rule and its reason in place: a section number or a decision's
 		// number goes stale when the doc is edited.
 		const files = SOURCES.filter((f) => f !== 'src/conventions.spec.ts');
-		expect(matches(files, /ARCHITECTURE|AGENTS\.md|CLAUDE\.md|\bdecision #?\d+/gi)).toEqual([]);
+		expect(matches(files, /ARCHITECTURE|AGENTS\.md|CLAUDE\.md|\b[Dd]ecision #?\d+/g)).toEqual([]);
 	});
 });
 
@@ -128,7 +131,7 @@ describe('boot bundle', () => {
 	// The first paint needs none of these: the bridge and its handlers, the eqcaps client with the
 	// embedded snapshot, the connect flows and the link client load on first use.
 	const LAZY = [
-		/^@potatosalad775\/eqcaps-(device-bridge|client)/,
+		/^@potatosalad775\/eqcaps-(?!core(\/|$))/,
 		/^peq-link/,
 		/^src\/lib\/data\/eqcaps-bundle\.json$/,
 		/^src\/lib\/device-peq\/connect\.ts$/,
@@ -136,7 +139,9 @@ describe('boot bundle', () => {
 	];
 
 	it('reaches the bridge, the client, the snapshot and the link only through import()', () => {
-		const routes = SOURCES.filter((f) => f.startsWith('src/routes/') && !f.endsWith('.css'));
+		const routes = SOURCES.filter(
+			(f) => f.startsWith('src/routes/') && !/\.(css|spec\.ts)$/.test(f)
+		);
 		const via = new Map<string, string | null>(routes.map((route) => [route, null]));
 		const queue = [...routes];
 		const reached: string[] = [];
@@ -171,14 +176,17 @@ describe('DeviceIo typings', () => {
 	const declared = typings.slice(typings.indexOf('export interface DeviceIoPlugin'));
 
 	it('declare the calls the plugin has', () => {
-		const methods = [...kotlin.matchAll(/@PluginMethod[^\n]*\s+fun (\w+)/g)].map((m) => m[1]);
+		const methods = [...kotlin.matchAll(/@PluginMethod[^\n]*\s+(?:@[^\n]*\s+)*fun (\w+)/g)].map(
+			(m) => m[1]
+		);
 		const calls = [...declared.matchAll(/^\t(\w+)\(/gm)].map((m) => m[1]);
 		expect(methods.length).toBeGreaterThan(0);
 		expect(calls.filter((name) => name !== 'addListener').sort()).toEqual(methods.sort());
 	});
 
 	it('declare the events the plugin sends', () => {
-		const sent = [...kotlin.matchAll(/notifyListeners\("(\w+)"/g)].map((m) => m[1]);
+		// A set: the plugin may send one event from several places.
+		const sent = [...new Set([...kotlin.matchAll(/notifyListeners\("(\w+)"/g)].map((m) => m[1]))];
 		const heard = [...declared.matchAll(/event: '(\w+)'/g)].map((m) => m[1]);
 		expect(sent.length).toBeGreaterThan(0);
 		expect(heard.sort()).toEqual(sent.sort());
