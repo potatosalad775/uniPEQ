@@ -26,7 +26,7 @@ It reads the EQ stored on the device, lets you change it on a graph, and writes 
 
 <!-- Generated from src/lib/data/eqcaps-bundle.json by `npm run data:snapshot`. Edit scripts/readme-devices.ts, not this block. -->
 
-uniPEQ works with **127 USB devices from 18 brands**, plus 16 Walkplay device groups that each cover many dongles sold under other names.
+uniPEQ works with **128 USB devices from 18 brands**, plus 16 Walkplay device groups that each cover many dongles sold under other names.
 
 <details>
 <summary>All supported devices</summary>
@@ -37,7 +37,7 @@ uniPEQ works with **127 USB devices from 18 brands**, plus 16 Walkplay device gr
 | CrinEar | Protocol Max, Protocol Micro |
 | ddHiFi | BLUE ROSE, DSP Cable, DSP IEM, HiFi DSP Audio with PD |
 | EarAcoustic Audio | OSHUN DECO |
-| EPZ | TP13 |
+| EPZ | TP13, TP65 |
 | FiiO | Air Amp, Air Link, BR15 R2R, BT11, BTR13, BTR15, BTR17, BTR19, BTR25, DM15 R2R, FG3, FP3, FX17, FX25, Game Engine, Game Engine Mini, JD1 Gaming, K13, K13 R2R, K15, K17, K19, KA15, KA17, KG13, LS-TC2, Oak Nano, Q7, QX11, QX13, Retro Nano, TS13 |
 | Fosi Audio | DS3 |
 | JadeAudio | JA11, JIEZI, JK13, ROO, Trustblu |
@@ -55,7 +55,7 @@ uniPEQ works with **127 USB devices from 18 brands**, plus 16 Walkplay device gr
 
 </details>
 
-<sub>Device list from eqcaps data of 2026-11-26.</sub>
+<sub>Device list from eqcaps data of 2026-12-04.</sub>
 
 <!-- devices:end -->
 
