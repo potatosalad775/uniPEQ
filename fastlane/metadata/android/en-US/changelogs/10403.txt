@@ -1,0 +1,3 @@
+- uniPEQ now needs Android 8.0 or later. Android 7 is no longer supported.
+- Added support for the EPZ TP65.
+- Made the app about a third smaller.

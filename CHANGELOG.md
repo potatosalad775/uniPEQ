@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v1.4.3 [2026-12-05]
+- uniPEQ now needs Android 8.0 or later. Android 7 is no longer supported.
+- Added support for the EPZ TP65.
+- Made the app about a third smaller.
+
 ## v1.4.2 [2026-11-26]
 - Linked modernGraphTool can now edit left and right channels separately, switch the device's EQ, change device settings, and create, rename and delete presets.
 - Added support for new FiiO and Walkplay devices.
