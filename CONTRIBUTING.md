@@ -11,7 +11,7 @@ protocols (the device panel links there). This file is about the app itself.
 
 ## Setup
 
-Node.js 20.19 or newer.
+Node.js 24 or newer.
 
 ```sh
 npm install
@@ -131,7 +131,7 @@ Windows), or open `android/` in Android Studio.
   gitignored) or the default install location.
 - **JDK:** `JAVA_HOME` doesn't matter. `android/gradle/gradle-daemon-jvm.properties` (with the
   foojay resolver in `settings.gradle`) pins the Gradle daemon to Azul Zulu 21, installed or
-  downloaded to `~/.gradle/jdks`. Capacitor 8 needs 21, and Gradle 8.14 can't run on 25. The vendor
+  downloaded to `~/.gradle/jdks`. Capacitor 9 builds with 21. The vendor
   pin also keeps Gradle off daemons that VS Code's Java extension starts on its bundled Temurin JRE,
   which has no `jlink` (AGP: "jlink executable … does not exist"). Keep the vendor anything but
   Adoptium; foojay has no JetBrains 21. Regenerate with

@@ -135,7 +135,7 @@ function extraNotices(bundled: Notice[]): Notice[] {
 		...native,
 		{
 			name: 'ion-android-filesystem',
-			version: '1.1.1',
+			version: '2.0.0',
 			license: 'MIT',
 			url: 'https://github.com/ionic-team/ion-android-filesystem',
 			text: local('ionfilesystem-android.txt'),
@@ -146,12 +146,11 @@ function extraNotices(bundled: Notice[]): Notice[] {
 			license: 'Apache-2.0',
 			note: [
 				'AndroidX (androidx.*): https://developer.android.com/jetpack/androidx',
-				'Apache Cordova Android framework: https://github.com/apache/cordova-android',
 				'Kotlin standard library, kotlinx.coroutines and JetBrains annotations: https://kotlinlang.org',
 				'Guava ListenableFuture: https://github.com/google/guava',
 				'JSpecify: https://jspecify.dev'
 			].join('\n'),
-			text: `${local('cordova-android-NOTICE.txt').trim()}\n\n${apache}`,
+			text: apache,
 			android: true
 		}
 	];

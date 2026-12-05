@@ -69,7 +69,7 @@ export default defineConfig({
 		{ name: 'android-strings', apply: 'build', buildStart: writeAndroidStrings }
 	],
 	server: {
-		// Capacitor live reload (`cap run android -l --external`) reaches the dev server over the LAN.
+		// Capacitor live reload (`cap run android --url http://<host>:5173`) reaches the dev server over the LAN.
 		host: true
 	},
 	test: {

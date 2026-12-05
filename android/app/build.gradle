@@ -2,6 +2,13 @@ import groovy.json.JsonSlurper
 
 apply plugin: 'com.android.application'
 
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
 // The version lives in package.json only (`npm version …`). versionName is it verbatim;
 // versionCode is MAJOR*10000 + MINOR*100 + PATCH, so 1.2.3 → 10203 and every bump raises it.
 def appVersion = new JsonSlurper().parse(rootProject.file('../package.json')).version as String
@@ -35,7 +42,6 @@ android {
     defaultConfig {
         applicationId sideload ? "kr.potatosalad775.unipeq.sideload" : "kr.potatosalad775.unipeq"
         minSdkVersion rootProject.ext.minSdkVersion
-        targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode appVersionCode
         versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -63,20 +69,14 @@ android {
     }
     buildTypes {
         release {
-            if (hasReleaseKey) signingConfig signingConfigs.release
+            if (hasReleaseKey) signingConfig = signingConfigs.release
             // F-Droid and IzzyOnDroid rebuild the sideload APK and ship ours only if theirs comes
             // out byte-identical. PNG crunching isn't; the launcher mipmaps are rendered at their
             // final size already (`npm run icons`).
-            crunchPngs false
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            crunchPngs = false
+            minifyEnabled = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-    }
-}
-
-repositories {
-    flatDir{
-        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
     }
 }
 
@@ -89,7 +89,6 @@ dependencies {
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
-    implementation project(':capacitor-cordova-android-plugins')
 }
 
 apply from: 'capacitor.build.gradle'

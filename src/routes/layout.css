@@ -70,7 +70,7 @@
 }
 
 /*
- * Safe-area insets. The Android WebView draws edge to edge (Capacitor 8 SystemBars), and WebView
+ * Safe-area insets. The Android WebView draws edge to edge (SystemBars `insetsHandling: 'css'`), and WebView
  * builds before Chromium 140 report 0 for `env(safe-area-inset-*)`, so Capacitor injects
  * `--safe-area-inset-*` with the real values. Prefer those, then env(), then 0.
  * Use as `pt-(--inset-top)` etc.

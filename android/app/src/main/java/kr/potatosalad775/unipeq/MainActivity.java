@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.webkit.WebView;
+import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -30,6 +31,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LinkPlugin.class);
         registerPlugin(InstallSourcePlugin.class);
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
         // The splash's colour (light or dark with the system) until the page paints its own, rather
         // than the WebView's blank canvas, which is black in dark mode.
         getBridge().getWebView().setBackgroundColor(getColor(R.color.splash_background));
