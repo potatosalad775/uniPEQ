@@ -148,6 +148,8 @@ Windows), or open `android/` in Android Studio.
 
 - `npm run data:snapshot` refreshes `src/lib/data/eqcaps-bundle.json`, the eqcaps data used only on
   an offline first launch. Run it before a release, not per build; don't edit or format the file.
+  It also regenerates README.md's device list from the new snapshot (`scripts/readme-devices.ts`),
+  and a test fails when that list falls behind the snapshot.
 - `npm run icons` renders `resources/icon.svg` into the web icons in `static/`,
   `resources/play-store-icon.png` (512 px, Play listing) and the launcher mipmaps
   (`res/mipmap-*`); the adaptive icon's background layer is `res/drawable/ic_launcher_background.xml`,

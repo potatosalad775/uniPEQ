@@ -21,7 +21,7 @@
 		"i18n:missing": "node scripts/check-translations.js --write",
 		"i18n:apply": "node scripts/apply-translations.js && npm run i18n:missing",
 		"i18n:apply_force": "node scripts/apply-translations.js --force",
-		"data:snapshot": "node scripts/data-snapshot.ts",
+		"data:snapshot": "node scripts/data-snapshot.ts && node scripts/readme-devices.ts",
 		"icons": "node scripts/render-icons.mjs",
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run",
