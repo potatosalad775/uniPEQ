@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v1.4.4 [2026-12-08]
+- Added support for more Walkplay devices.
+- Fixed bugs and improved stability.
+
 ## v1.4.3 [2026-12-05]
 - uniPEQ now needs Android 8.0 or later. Android 7 is no longer supported.
 - Added support for the EPZ TP65.
