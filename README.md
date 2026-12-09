@@ -26,7 +26,7 @@ It reads the EQ stored on the device, lets you change it on a graph, and writes 
 
 <!-- Generated from src/lib/data/eqcaps-bundle.json by `npm run data:snapshot`. Edit scripts/readme-devices.ts, not this block. -->
 
-uniPEQ works with **128 USB devices from 18 brands**, plus 17 Walkplay device groups that each cover many dongles sold under other names.
+uniPEQ works with **128 USB devices from 18 brands**, plus 18 Walkplay device groups that each cover many dongles sold under other names.
 
 <details>
 <summary>All supported devices</summary>
@@ -51,11 +51,11 @@ uniPEQ works with **128 USB devices from 18 brands**, plus 17 Walkplay device gr
 | Tanchjim | Bunny DSP, Bunny for Gaming, DSP M, DSP S, EA Force, Fission, Fission Rational HiFi Edition, FOLA, OLA II DSP, One DSP, Origin AT, Pinto DSP, Rita AT DSP, Rita DSP, Space II, Space Pro, Space Pro AT, Stargate II, Tanya DSP, Zero DSP, Zero Ultima |
 | Topping | D900, DX1 II, DX5 II, DX9 Discrete, E50 II |
 | Truthear | KEYX |
-| Walkplay (device groups) | CS431XX, CS43131 HiFi Audio DSP, CS43198 HiFi DSP Audio, Dual CS43198, ES9039, ES9039 HiFi DSP Audio, SchemeNo10 devices, SchemeNo11 devices, SchemeNo13 devices, SchemeNo15 devices, SchemeNo16 devices, SchemeNo17 devices, SchemeNo18 devices, SchemeNo19 devices, SchemeNo20 devices, SchemeNo21 devices, SchemeNo29 devices |
+| Walkplay (device groups) | CS431XX, CS43131 HiFi Audio DSP, CS43198 HiFi DSP Audio, Dual CS43198, ES9039, ES9039 HiFi DSP Audio, SchemeNo10 devices, SchemeNo11 devices, SchemeNo13 devices, SchemeNo15 devices, SchemeNo16 devices, SchemeNo17 devices, SchemeNo18 devices, SchemeNo19 devices, SchemeNo20 devices, SchemeNo21 devices, SchemeNo29 devices, SchemeNo30 devices |
 
 </details>
 
-<sub>Device list from eqcaps data of 2026-12-08.</sub>
+<sub>Device list from eqcaps data of 2026-12-09.</sub>
 
 <!-- devices:end -->
 
