@@ -1,8 +1,8 @@
 {
 	"name": "unipeq",
 	"private": true,
-	"version": "1.4.5",
-	"versionCode": 10405,
+	"version": "1.4.6",
+	"versionCode": 10406,
 	"license": "GPL-3.0-or-later",
 	"type": "module",
 	"description": "Parametric EQ control for USB, Bluetooth and network audio devices",

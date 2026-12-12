@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v1.4.6 [2026-12-12]
+- Added support for more Walkplay devices.
+- Fixed bugs and improved stability.
+
 ## v1.4.5 [2026-12-09]
 - Added support for more Walkplay devices.
 - Fixed bugs and improved stability.
