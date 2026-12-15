@@ -1,11 +1,9 @@
 # uniPEQ design system
 
-How the app should look and why. This is **version 2, the redesign target** (December 2026): a
-device sidebar on desktop, a profile switcher and a docked band editor on the phone, and one
-meaning per colour. It leads the code: v1.4.7 still ships the old shell and token values, and
-[Redesign: decided, not yet in code](#redesign-decided-not-yet-in-code) lists what is left. New
-work follows this document; a screen that has not been redesigned yet keeps working as it is until
-its step lands. When something is missing, add it to the tokens or an atom first, then use it.
+How the app looks and why. This is **version 2** (December 2026): a device sidebar on desktop, a
+profile switcher and a docked band editor on the phone, and one meaning per colour. The code
+follows it; [Still open](#still-open) lists what is left to settle. When something is missing, add
+it to the tokens or an atom first, then use it.
 
 The browsable version, with previews of every token and component in both themes, is the
 [uniPEQ design system page](https://claude.ai/artifact/K2SuSKX6uuqaXVxa9LWdy7) (private to the
@@ -92,6 +90,9 @@ and values); no bold. Numbers that change in place use `tabular-nums`.
   tappable row. A mouse keeps the compact sizes.
 - A Button's size comes from its `size` prop, never from `class` **(checked:
   `button-sizes.spec.ts`)**. A missing size goes into `Button.svelte`.
+- Fixed sizes the layout shares are variables in `layout.css`: `--sidebar-width`, the two column
+  minimums (`--editor-column-min`, `--band-column-min`), `--wheel-height`, `--tape-height` and
+  `--band-strip-item`.
 - Radius: `rounded-md` controls, `rounded-lg` popovers and the toast, `rounded-xl` cards, band
   chips and the value wheel, `rounded-t-2xl` sheets, `rounded-full` chips, badges, switches, the
   profile switcher and every Button under touch.
@@ -109,8 +110,9 @@ from it; there is no tab bar and no rail.
   breakpoint, and nothing caps the width.
 - **Phone, top to bottom:** a header with the ProfileSwitcher on the left and undo, redo and ⋮ (app
   settings) on the right; the EqGraph; the BandStrip; the BandEditor docked on the page, not in a
-  sheet; the DeviceBar pinned at the bottom, which opens the Device screen. Only the header and the
-  DeviceBar are pinned.
+  sheet; the DeviceBar pinned at the bottom, which opens the Device screen (a route, `/device`, as Settings
+  is: Back returns to the EQ). The header, the graph and the DeviceBar hold still; the rest
+  scrolls.
 - **Desktop (`wide:`):** a 320 px Sidebar (app name, device card, Tabs "EQ profiles | Device
   settings", Settings at the foot) and a main area with a header row (profile name, status line,
   undo, redo, ⋮), then the graph over the BandEditor (at least 480 px, grows) beside the BandTable
@@ -155,14 +157,14 @@ one before writing markup.
 | One of 2–4 short options that sets a value | `SegmentedControl` (selected = `primary`) | tabs |
 | Switching between panels in one place | `Tabs` | a SegmentedControl, app navigation |
 | One of up to five, short labels | `ChipGroup` (scrolls sideways) | |
-| One of many, or long names | a select that opens a `SelectMenu` (mouse) or an `OptionList` in a `Sheet` (touch); names wrap, never truncate | a truncated row |
-| A device setting | `ControlRow`: switch, segments or select inline; stacked with a full-width select when a value is long | |
+| One of many, or long names | `Select`: your trigger, a `SelectMenu` under a mouse, an `OptionList` in a `Sheet` under touch; names wrap, never truncate | a truncated row |
+| A device setting | `ControlRows`: switch, segments or select inline; stacked with a full-width select when a value is long (`choiceShape` decides) | |
 | On/off | `Switch` in a `ListRow` with `for` | |
-| A band value (gain, frequency, Q) | `ValueWheel`: a flat ruler tape, 132 px on a phone, 56 px beside a number box on desktop | a short slider |
+| A band value (gain, frequency, Q) | `ValueWheel`: a flat ruler tape, `size="wheel"` (132 px) on a phone, `size="tape"` (56 px) under a number box on desktop | a short slider |
 | A coarse number | `Slider` | |
 | The selected band | `BandEditor`, docked: readout, wheel and Gain / Frequency / Q modes (phone); three fields (desktop) | a sheet over the graph |
 | Picking a band | `BandStrip` (phone), `BandTable` (desktop, scrolls inside its card) | |
-| Switching EQ profile | `ProfileSwitcher` in the phone header; the profile lists in the `Sidebar` | a separate tab |
+| Switching EQ profile | `ProfileSwitcher` in the phone header; the same `ProfileLists` (the device's, then the app's) in the `Sidebar` | a separate tab |
 | Text | `Input` | |
 | A settings list | `ListSection` of `ListRow`s; the whole row is the target | a small button at the end of a pressable row |
 | A status pill | `Badge` (not pressable) | |
@@ -181,31 +183,11 @@ Every Menu, Sheet and ModalDialog closes on Android back (`onBack`); a new overl
 Both themes, both pointers (mouse and `touch:`), both layouts (phone and `wide:`), a small and a
 large device (5 bands and 32), text at 4.5:1 in each theme, and `npm run check`, `npm run lint`, `npm test`.
 
-## Redesign: decided, not yet in code
+## Still open
 
-What v1.4.7 still has to change to match this document, in the order that keeps each step small.
-The design system page has a card and rules for every new component.
-
-1. **Tokens** (`theme.css`, `layout.css`):
-   - light `success` `oklch(48% 0.15 145)`, `warning` `oklch(51% 0.12 70)`, `info`
-     `oklch(48% 0.14 240)`, `error` `oklch(52% 0.21 20)`; dark `error` `oklch(75% 0.17 13.428)`;
-   - remove `secondary` and `secondary-content`;
-   - add `overlay` (`rgb(0 0 0 / 0.4)` light, `0.55` dark) and `thumb` (`#ffffff`).
-2. **Atoms:**
-   - Button: drop the `secondary` and `accent` variants; `activeOnOpen` becomes the pressed wash.
-   - SegmentedControl: selected is `primary`.
-   - Input: 2 px focus ring.
-   - Badge: tint at 10%.
-   - Switch and Slider thumbs `bg-thumb`; Sheet and ModalDialog scrims `bg-overlay`.
-   - EqGraph: draw with the `graph-*` tokens.
-   - Skeleton: translate `aria-label="Loading"`.
-   - Move text at `base-content/60` to `/70`.
-   - Extend `conventions.spec.ts` to fail `bg-black/*`, `bg-white` and `text-base-content/60`.
-3. **New atoms and components:** Tabs, OptionList, ValueWheel, the stacked ControlRow; then
-   BandStrip, BandEditor, BandTable, ProfileSwitcher, DeviceBar, Sidebar.
-4. **Screens:** replace `AppShell`'s tab bar and rail with the phone shell and the desktop
-   sidebar; move profiles, device settings and app settings to their new homes; dock the band
-   editor; remove the `max-w-6xl` cap.
-
-Still open: no tooltip beyond the native `title` (InfoPopover stays the pattern); no checkbox atom
-until multi-select is needed; the value wheel's drag feel has to be tuned on a real phone.
+- The value wheel's drag and coast have to be tuned on a real phone; they were set in a desktop
+  browser.
+- The app says "preset" for an EQ saved in the app or on the device, and "EQ profiles" only in
+  the headings that list them. One word everywhere is a copy pass of its own.
+- No tooltip beyond the native `title` (InfoPopover stays the pattern); no checkbox atom until
+  multi-select is needed.
