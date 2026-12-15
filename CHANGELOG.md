@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v1.4.7 [2026-12-15]
+- Added experimental support for Fosi Audio C1, C3, ZH1, ZH3.
+- Fixed bugs and improved stability.
+
 ## v1.4.6 [2026-12-12]
 - Added support for more Walkplay devices.
 - Fixed bugs and improved stability.

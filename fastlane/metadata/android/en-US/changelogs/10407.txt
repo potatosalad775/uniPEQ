@@ -1,0 +1,2 @@
+- Added experimental support for Fosi Audio C1, C3, ZH1, ZH3.
+- Fixed bugs and improved stability.
