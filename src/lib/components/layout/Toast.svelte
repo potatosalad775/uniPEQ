@@ -1,5 +1,5 @@
 <!--
-	The notice store's message, above the tab bar (phone) or at the bottom of the content (wide),
+	The notice store's message, above the device bar (phone) or at the bottom of the content (wide),
 	under the update prompt when there is one. The live regions are always in the DOM, so screen
 	readers hear each new message.
 -->
@@ -13,7 +13,7 @@
 </script>
 
 <div
-	class="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+var(--inset-bottom)+var(--toast-lift))] z-40 flex flex-col items-center gap-2 px-4 wide:bottom-[calc(1rem+var(--inset-bottom)+var(--toast-lift))] wide:pl-28"
+	class="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+var(--inset-bottom))] z-40 flex flex-col items-center gap-2 px-4 wide:bottom-[calc(1rem+var(--inset-bottom))] wide:left-(--sidebar-width)"
 >
 	<UpdatePrompt />
 	<div role="status" aria-live="polite" class="flex w-full justify-center empty:hidden">

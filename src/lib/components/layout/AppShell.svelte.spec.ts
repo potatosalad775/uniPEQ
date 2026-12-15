@@ -11,7 +11,7 @@ const goto = vi.hoisted(() => vi.fn(async () => undefined));
 vi.mock('$app/state', () => ({ page: location }));
 vi.mock('$app/navigation', () => ({ goto }));
 
-// Layout (bottom bar vs side rail) isn't asserted here: component specs load no Tailwind.
+// The sidebar isn't asserted here: it shows from the `wide` width up, and the spec's frame is a phone's.
 
 const body = createRawSnippet(() => ({ render: () => '<p>Page body</p>' }));
 
@@ -20,23 +20,17 @@ describe('AppShell', () => {
 		goto.mockClear();
 	});
 
-	it('renders the three tabs and marks the current one', async () => {
-		location.route.id = '/presets';
+	it('has no tab bar: the page is the whole screen', async () => {
+		location.route.id = '/';
 		render(AppShell, { children: body });
 
-		const nav = browserPage.getByRole('navigation', { name: 'Sections' });
-		await expect.element(nav).toBeVisible();
-		await expect.element(nav.getByRole('link')).toHaveLength(3);
-		await expect
-			.element(browserPage.getByRole('link', { name: 'Presets' }))
-			.toHaveAttribute('aria-current', 'page');
-		await expect
-			.element(browserPage.getByRole('link', { name: 'EQ' }))
-			.not.toHaveAttribute('aria-current');
 		await expect.element(browserPage.getByText('Page body')).toBeVisible();
+		await expect
+			.element(browserPage.getByRole('navigation', { name: 'Sections' }))
+			.not.toBeInTheDocument();
 	});
 
-	it('sends back to the EQ tab from another tab, replacing history', async () => {
+	it('sends back to the EQ from another screen, replacing history', async () => {
 		location.route.id = '/settings';
 		const { unmount } = await render(AppShell, { children: body });
 
@@ -45,7 +39,7 @@ describe('AppShell', () => {
 		unmount();
 	});
 
-	it('declines back on the EQ tab, so the app goes to the background', async () => {
+	it('declines back on the EQ, so the app goes to the background', async () => {
 		location.route.id = '/';
 		const { unmount } = await render(AppShell, { children: body });
 

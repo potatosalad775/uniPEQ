@@ -1,110 +1,119 @@
 <script lang="ts">
-	import { MediaQuery } from 'svelte/reactivity';
-	import DevicePanel from '#lib/components/device/DevicePanel.svelte';
-	import DeviceSheet from '#lib/components/device/DeviceSheet.svelte';
+	import { untrack } from 'svelte';
+	import DeviceBar from '#lib/components/device/DeviceBar.svelte';
 	import ReviewDialog from '#lib/components/device/ReviewDialog.svelte';
-	import SyncBar from '#lib/components/device/SyncBar.svelte';
-	import BandList from '#lib/components/eq/BandList.svelte';
-	import BandSheet from '#lib/components/eq/BandSheet.svelte';
+	import BandStrip from '#lib/components/eq/BandStrip.svelte';
+	import BandTable from '#lib/components/eq/BandTable.svelte';
 	import ChannelControl from '#lib/components/eq/ChannelControl.svelte';
-	import EqAppBar from '#lib/components/eq/EqAppBar.svelte';
+	import EditorDock from '#lib/components/eq/EditorDock.svelte';
 	import EqControl from '#lib/components/eq/EqControl.svelte';
 	import EqEmptyState from '#lib/components/eq/EqEmptyState.svelte';
 	import EqGraph from '#lib/components/eq/EqGraph.svelte';
+	import EqHeader from '#lib/components/eq/EqHeader.svelte';
+	import EqNotes from '#lib/components/eq/EqNotes.svelte';
 	import EqSettings from '#lib/components/eq/EqSettings.svelte';
-	import PreampControl from '#lib/components/eq/PreampControl.svelte';
+	import PageBody from '#lib/components/layout/PageBody.svelte';
+	import { wide } from '#lib/platform/media.svelte.js';
 	import { canConnectUsb, devicePeqService } from '#lib/services/device-peq-service.svelte.js';
 	import { devicePeqStore } from '#lib/stores/device-peq-store.svelte.js';
+	import { editorTarget } from '#lib/stores/editor-target.svelte.js';
 	import { eqConstraintStore } from '#lib/stores/eq-constraint-store.svelte.js';
 	import { eqStore } from '#lib/stores/eq-store.svelte.js';
-	import PageBody from '#lib/components/layout/PageBody.svelte';
 
-	/** The `wide:` breakpoint (layout.css): the band editor opens in the list, not in a sheet. */
-	const wide = new MediaQuery('min-width: 56.25rem');
 	const hasDevice = $derived(eqConstraintStore.hasDevice);
-	const sheetOpen = $derived(
-		eqConstraintStore.editable && !wide.current && eqStore.selected !== null
+	/** The device has several EQs, or one per channel: the rows that say which the bands are. */
+	const scoped = $derived(
+		devicePeqStore.eqs.length > 1 || devicePeqStore.perChannel || !eqStore.linked
 	);
+	const hasEqSettings = $derived(devicePeqStore.eqControls.length > 0);
 
-	let deviceOpen = $state(false);
-
-	/**
-	 * The device chip (and Connect in the empty state and the sync bar). Before a connection the
-	 * sheet would hold only the USB button, so this connects straight away; the sheet opens when the
-	 * attempt has something to ask or say (below). Once connected, the sheet holds the controls.
-	 */
-	function onDevice() {
-		if (devicePeqStore.connection || !canConnectUsb) deviceOpen = true;
-		else if (!devicePeqStore.isConnecting) void devicePeqService.connect('hid');
-	}
-
-	// A connect that needs a pick (several devices or profiles), found nothing to drive, or failed
-	// before the sync bar is there to say so: the sheet shows it.
+	// Each EQ that opens (a connect, another preset) starts with its first band in the editor: the
+	// editor is docked, so it should never open on nothing while there is a band to show.
 	$effect(() => {
-		if (wide.current || devicePeqStore.connection) return;
-		const error = devicePeqStore.statusIsError && devicePeqService.sync === null;
-		if (devicePeqService.choice || devicePeqService.notFound || error) deviceOpen = true;
+		void eqStore.epoch;
+		if (!hasDevice) return;
+		untrack(() => {
+			if (editorTarget.current === null && eqStore.filters.length > 0) editorTarget.selectBand(0);
+		});
 	});
+
+	/** The empty state's Connect (phone): straight to the device where there is one way to. */
+	function connect() {
+		if (canConnectUsb && !devicePeqStore.isConnecting) void devicePeqService.connect('hid');
+	}
 </script>
 
 <!--
-	The app bar, the graph and the sync bar hold still; only the bands scroll.
-	Phone: app bar (device chip), the graph edge to edge (pinned chrome, not a card), the band card
-	(the EQ where the device has several, its settings, channels where the EQ has one per channel,
-	preamp, bands) scrolling, sync bar; the device panel is a sheet from the chip, the selected
-	band's editor a sheet over the bottom. Before a connection the chip connects directly.
-	Wide: the graph fills the left column over the device panel; the band card scrolls on the right,
-	where the selected row opens the editor in place.
-	Before any device there is nothing to edit, so the graph and the band card give way
-	to a prompt to connect one.
+	The EQ, the app's one working screen.
+	Phone, top to bottom: the header (the profile switcher, undo, redo, ⋮), the graph edge to edge,
+	the band strip, the band editor docked on the page, and the device bar. Only the header, the
+	graph and the device bar hold still; the rest scrolls.
+	Wide: the header (the profile's name, the status line, undo, redo, ⋮), then the graph over the
+	docked editor beside the band table. The two columns wrap on their own minimum widths, not on a
+	breakpoint: a narrow window drops the table under the editor, a large one stretches both, and
+	nothing caps the width.
+	A device with several EQs, or one per channel, says which the bands are in rows above them; that
+	EQ's own settings follow it.
+	Before any device there is nothing to edit, so all of it gives way to a prompt to connect one.
 -->
-<div class="flex h-full flex-col">
-	<EqAppBar {onDevice} />
-	<div
-		class="flex min-h-0 flex-1 flex-col wide:grid wide:max-w-6xl {hasDevice
-			? 'wide:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]'
-			: 'wide:grid-cols-1'}"
-	>
-		<!-- No box on a phone (its children sit in the column); the left column when wide. -->
-		<div class="contents wide:flex wide:min-h-0 wide:flex-col wide:gap-4 wide:px-4 wide:pb-4">
-			{#if hasDevice}
-				<div
-					class="h-[30dvh] min-h-44 shrink-0 border-b border-base-content/10 wide:h-auto wide:min-h-0 wide:flex-1 wide:border-0"
-				>
+<div class="flex h-full min-h-0 flex-col">
+	<EqHeader />
+	{#if !hasDevice}
+		<div
+			class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain wide:mx-4 wide:mb-4 wide:rounded-xl wide:bg-base-100"
+		>
+			<EqEmptyState onConnect={wide.current || !canConnectUsb ? undefined : connect} />
+		</div>
+	{:else if wide.current}
+		<div
+			class="flex min-h-0 flex-1 flex-wrap content-start gap-4 overflow-y-auto overscroll-y-contain px-4 pb-4"
+		>
+			<div class="flex min-h-full min-w-0 grow-2 basis-(--editor-column-min) flex-col gap-4">
+				<div class="min-h-56 flex-1 overflow-hidden rounded-xl">
 					<EqGraph />
 				</div>
-				{#if wide.current}
-					<div class="max-h-[60%] shrink-0 overflow-y-auto overscroll-y-contain rounded-xl">
-						<DevicePanel />
+				<EqNotes />
+				<EditorDock layout="wide" />
+			</div>
+			<div class="flex h-full min-w-0 grow basis-(--band-column-min) flex-col gap-4">
+				{#if scoped || hasEqSettings}
+					<div class="shrink-0 divide-y divide-base-content/10 rounded-xl bg-base-100">
+						<EqControl />
+						<EqSettings />
+						<ChannelControl />
 					</div>
+				{:else}
+					<EqControl />
 				{/if}
-			{:else}
-				<div class="min-h-0 flex-1">
-					<div class="h-full overflow-y-auto overscroll-y-contain wide:rounded-xl wide:bg-base-100">
-						<EqEmptyState onConnect={onDevice} />
-					</div>
-				</div>
-			{/if}
+				<BandTable class="flex-1" />
+			</div>
 		</div>
-		{#if hasDevice}
-			<PageBody class="flex min-h-0 flex-1 flex-col gap-4 py-4 wide:pt-0 wide:pl-0">
+	{:else}
+		<div class="h-[30dvh] min-h-44 shrink-0 border-b border-base-content/10">
+			<EqGraph />
+		</div>
+		<PageBody class="flex flex-col gap-3 py-3">
+			<EqNotes />
+			{#if scoped}
 				<div class="divide-y divide-base-content/10 rounded-xl bg-base-100">
 					<EqControl />
-					<EqSettings />
 					<ChannelControl />
-					<PreampControl inlineEditor={wide.current} />
-					<BandList inlineEditor={wide.current} />
 				</div>
-			</PageBody>
-		{/if}
-	</div>
-	<SyncBar onConnect={wide.current ? undefined : onDevice} />
+			{:else}
+				<EqControl />
+			{/if}
+			<BandStrip />
+			<EditorDock layout="phone" />
+			{#if hasEqSettings}
+				<div class="divide-y divide-base-content/10 rounded-xl bg-base-100">
+					<EqSettings />
+				</div>
+			{/if}
+		</PageBody>
+	{/if}
+	{#if !wide.current}
+		<DeviceBar />
+	{/if}
 </div>
 
-{#if sheetOpen && eqStore.selected !== null}
-	<BandSheet index={eqStore.selected} />
-{/if}
-{#if !wide.current}
-	<DeviceSheet bind:open={deviceOpen} />
-{/if}
 <ReviewDialog />

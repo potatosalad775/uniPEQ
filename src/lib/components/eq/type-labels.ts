@@ -42,3 +42,9 @@ export function formatDb(g: number): string {
 export function formatQ(q: number): string {
 	return String(shownField('q', q));
 }
+
+/** A gain as the band strip and the band table show it: a real minus sign, one decimal. */
+export function formatSigned(g: number): string {
+	const v = Math.round(g * 10) / 10 || 0;
+	return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
+}

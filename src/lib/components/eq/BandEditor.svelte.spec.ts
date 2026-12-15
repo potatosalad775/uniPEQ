@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import { fakeConnection } from '#lib/device-peq/__fixtures__/connection.js';
 import { graphicProfile, hardwareProfile } from '#lib/eq/__fixtures__/profiles.js';
 import { devicePeqStore } from '#lib/stores/device-peq-store.svelte.js';
+import { editorTarget } from '#lib/stores/editor-target.svelte.js';
 import { eqStore } from '#lib/stores/eq-store.svelte.js';
 import BandEditor from './BandEditor.svelte';
 
@@ -19,10 +20,44 @@ describe('BandEditor', () => {
 	it("offers the slot's types and switches the band's", async () => {
 		render(BandEditor, { index: 0 });
 		const group = page.getByRole('group', { name: 'Type' });
-		await expect.element(group.getByRole('radio', { name: 'PK' })).toBeChecked();
-		await expect.element(group.getByRole('radio', { name: 'LPQ' })).not.toBeInTheDocument();
-		await group.getByRole('radio', { name: 'LSC' }).click();
+		await expect.element(group.getByRole('radio', { name: 'Peak' })).toBeChecked();
+		await expect.element(group.getByRole('radio', { name: 'Low-pass' })).not.toBeInTheDocument();
+		await group.getByRole('radio', { name: 'Low shelf' }).click();
 		expect(eqStore.filters[0].type).toBe('LSC');
+	});
+
+	it('offers the types as a select on a phone, where chips would not fit', async () => {
+		render(BandEditor, { index: 0, layout: 'phone' });
+		await expect.element(page.getByRole('group', { name: 'Type' })).not.toBeInTheDocument();
+		await page.getByRole('button', { name: 'Type: Peak' }).click();
+		await page.getByRole('menuitemradio', { name: 'High shelf' }).click();
+		expect(eqStore.filters[0].type).toBe('HSC');
+	});
+
+	it('turns one wheel on a phone, for the number its mode picks', async () => {
+		render(BandEditor, { index: 0, layout: 'phone' });
+		await expect.element(page.getByRole('radio', { name: /Gain/ })).toBeChecked();
+		await page.getByRole('radio', { name: /Frequency/ }).click();
+		const wheel = page.getByRole('slider', { name: 'Frequency' });
+		(wheel.element() as HTMLElement).focus();
+		await userEvent.keyboard('{ArrowRight}');
+		expect(eqStore.filters[0].freq).toBeGreaterThan(1000);
+		await expect.element(page.getByRole('slider', { name: 'Gain' })).not.toBeInTheDocument();
+	});
+
+	it('goes to the next and the previous band', async () => {
+		eqStore.replace(
+			[
+				{ type: 'PK', freq: 100, q: 1, gain: 1 },
+				{ type: 'PK', freq: 1000, q: 1, gain: 1 }
+			],
+			0
+		);
+		editorTarget.selectBand(0);
+		render(BandEditor, { index: 0 });
+		await expect.element(page.getByRole('button', { name: 'Previous band' })).toBeDisabled();
+		await page.getByRole('button', { name: 'Next band' }).click();
+		expect(editorTarget.current).toBe(1);
 	});
 
 	it("puts a typed value onto the slot's range", async () => {
@@ -35,13 +70,13 @@ describe('BandEditor', () => {
 		await expect.element(page.getByText('Allowed: -12 – 12 dB, step 0.1')).toBeVisible();
 	});
 
-	it('steps with − and +, musically, as one undo step', async () => {
+	it("steps with the tape's keys, musically, as one undo step", async () => {
 		render(BandEditor, { index: 0 });
-		const raise = page.getByRole('button', { name: 'Raise Frequency' });
-		await raise.click();
-		await raise.click();
+		(page.getByRole('slider', { name: 'Frequency' }).element() as HTMLElement).focus();
+		await userEvent.keyboard('{ArrowRight}{ArrowRight}');
 		expect(eqStore.filters[0].freq).toBe(1059);
-		await page.getByRole('button', { name: 'Lower Gain' }).click();
+		(page.getByRole('slider', { name: 'Gain' }).element() as HTMLElement).focus();
+		await userEvent.keyboard('{ArrowLeft}');
 		expect(eqStore.filters[0].gain).toBe(2.9);
 		eqStore.undo();
 		expect(eqStore.filters[0].freq).toBe(1059);
@@ -99,10 +134,16 @@ describe('BandEditor', () => {
 
 	it("resets a device's band to flat rather than removing it", async () => {
 		render(BandEditor, { index: 0 });
-		await expect.element(page.getByRole('button', { name: /Remove band/ })).not.toBeInTheDocument();
-		await page.getByRole('button', { name: 'Reset band 1 to flat' }).click();
+		await page.getByRole('button', { name: 'More for band 1' }).click();
+		await expect
+			.element(page.getByRole('menuitem', { name: /Remove band/ }))
+			.not.toBeInTheDocument();
+		await page.getByRole('menuitem', { name: 'Reset band 1 to flat' }).click();
 		expect(eqStore.filters).toEqual([{ type: 'PK', freq: 1000, q: 1, gain: 0 }]);
-		await expect.element(page.getByRole('button', { name: 'Reset band 1 to flat' })).toBeDisabled();
+		await page.getByRole('button', { name: 'More for band 1' }).click();
+		await expect
+			.element(page.getByRole('menuitem', { name: 'Reset band 1 to flat' }))
+			.toHaveAttribute('aria-disabled', 'true');
 	});
 
 	it("removes a band past the device's count", async () => {
@@ -114,7 +155,8 @@ describe('BandEditor', () => {
 		}));
 		eqStore.replace(bands, 0);
 		render(BandEditor, { index: 4 });
-		await page.getByRole('button', { name: 'Remove band 5' }).click();
+		await page.getByRole('button', { name: 'More for band 5' }).click();
+		await page.getByRole('menuitem', { name: 'Remove band 5' }).click();
 		expect(eqStore.filters).toHaveLength(4);
 	});
 
@@ -138,14 +180,16 @@ describe('BandEditor', () => {
 			.not.toBeInTheDocument();
 		await expect.element(page.getByText('125 Hz', { exact: true })).toBeVisible();
 		await expect.element(page.getByRole('group', { name: 'Type' })).not.toBeInTheDocument();
-		await expect.element(page.getByRole('button', { name: /Remove band/ })).not.toBeInTheDocument();
+		await page.getByRole('button', { name: 'More for band 1' }).click();
+		await expect
+			.element(page.getByRole('menuitem', { name: /Remove band/ }))
+			.not.toBeInTheDocument();
 	});
 
 	it('hides gain for a type that has none', async () => {
 		devicePeqStore.forget();
 		eqStore.replace([{ type: 'HPQ', freq: 80, q: 0.7, gain: 0 }], 0);
 		render(BandEditor, { index: 0 });
-		await expect.element(page.getByText('This filter type has no gain.')).toBeVisible();
 		await expect.element(page.getByRole('spinbutton', { name: 'Gain' })).not.toBeInTheDocument();
 	});
 });

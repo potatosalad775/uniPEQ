@@ -18,9 +18,9 @@
 	import { Dialog } from 'bits-ui';
 	import type { Component } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page as appPage } from '$app/state';
 	import Button from '#lib/components/atoms/Button.svelte';
-	import { TABS, activeTab } from '#lib/components/layout/tabs.js';
 	import { linkStore } from '#lib/link/link-store.svelte.js';
 	import * as m from '#lib/paraglide/messages.js';
 	import { onBack } from '#lib/platform/back-button.js';
@@ -98,8 +98,8 @@
 
 	function tryDemo() {
 		close();
-		if (activeTab(appPage.route.id ?? '/') !== TABS[0]) {
-			void goto(TABS[0].href, { replace: true });
+		if ((appPage.route.id ?? '/') !== '/') {
+			void goto(resolve('/'), { replace: true });
 		}
 		void devicePeqService.connect('demo');
 	}

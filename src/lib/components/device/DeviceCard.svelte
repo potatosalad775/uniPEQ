@@ -1,26 +1,25 @@
 <!--
-	Adapted from modernGraphTool src/lib/components/features/DevicePeq.svelte @ 23ddc4dd: connect
-	(plus the demo device), device row, Device EQ, Read and Write, auto-write and the push dialog.
-	Added: the profile's status and experimental badges, links to the profile in the eqcaps
-	inspector and to its wrong-constraint form, list rows with the switch trailing and hints as
-	supporting text, Device EQ as a select menu (on a device that edits its presets, a row opening
-	`DevicePresetsSheet`), the connection facts inline rather than in a popover; the status line
-	moved to the EQ tab's sync bar (with the review dialog, now
-	`devicePeqService.review`); the device's own settings (`DeviceControls`) and its firmware. On a
-	phone this is the device sheet's body. The demo device (offered in every build) shows as
-	simulated, without a status or eqcaps links: eqcaps doesn't list its profile.
+	The device, as a card: in the sidebar on desktop, at the top of the Device screen on a phone.
+	Adapted from modernGraphTool src/lib/components/features/DevicePeq.svelte @ 23ddc4dd.
+	Before a connection: why this environment can't reach a device (if it can't), Connect, the demo
+	device (offered in every build), and a pick where a connect found several.
+	Connected: the device by name (whole: it wraps, never cut) with its sync dot and Disconnect; its
+	limits and firmware; the profile's status and experimental badges, links to the profile in the
+	eqcaps inspector and to its wrong-constraint form, and what is worth knowing about the profile as
+	text; the sync line; the EQ's on/off switch on a device with one memory; "Write automatically";
+	Read and Write, equal widths. Write is the screen's one primary action, off (not hidden) while
+	there is nothing it could reach. The device's presets are in `DeviceProfiles`, its settings in
+	`DeviceControls`. The demo device shows as simulated, without a status or eqcaps links: eqcaps
+	doesn't list its profile.
 -->
 <script lang="ts">
-	import { ChevronDown, ChevronRight, FlaskConical, TriangleAlert, Usb } from '@lucide/svelte';
+	import { FlaskConical, TriangleAlert, Usb } from '@lucide/svelte';
 	import { domainBounds } from '@potatosalad775/eqcaps-core';
-	import type { Slot } from '@potatosalad775/eqcaps-device-bridge';
 	import Badge from '#lib/components/atoms/Badge.svelte';
 	import Button from '#lib/components/atoms/Button.svelte';
-	import ListRow from '#lib/components/atoms/ListRow.svelte';
-	import SelectMenu from '#lib/components/atoms/SelectMenu.svelte';
+	import OptionList from '#lib/components/atoms/OptionList.svelte';
 	import Switch from '#lib/components/atoms/Switch.svelte';
-	import DeviceControls from './DeviceControls.svelte';
-	import DevicePresetsSheet from './DevicePresetsSheet.svelte';
+	import StatusMark from './StatusMark.svelte';
 	import * as m from '#lib/paraglide/messages.js';
 	import { environmentCopy } from '#lib/components/intro/environment-copy.js';
 	import { ANDROID_DOWNLOAD_URL, environment } from '#lib/platform/environment.js';
@@ -30,11 +29,8 @@
 		devicePeqService
 	} from '#lib/services/device-peq-service.svelte.js';
 	import { devicePeqStore } from '#lib/stores/device-peq-store.svelte.js';
-
-	let {
-		heading = true
-	}: { /** Show the "Device" heading (not in the sheet, which has its own). */ heading?: boolean } =
-		$props();
+	import { deviceEqChoices } from '#lib/device-peq/eq-choices.svelte.js';
+	import { barStatus } from '#lib/link/bar-status.svelte.js';
 
 	const INSPECTOR_URL = 'https://potatosalad775.github.io/eqcaps/connect';
 	const PROFILE_URL = 'https://potatosalad775.github.io/eqcaps/p/';
@@ -46,44 +42,6 @@
 	const caps = $derived(connection?.device.capabilities);
 	/** The picked candidate; each new choice starts on its first one. */
 	let chosenId = $derived(devicePeqService.choice?.candidates[0]?.id ?? '');
-
-	// ── Device EQ: what the device plays, and what Read reaches ──────────────
-	const eqOptions = $derived.by(() => {
-		if (!caps) return [];
-		const out: { value: string; label: string; disabled?: boolean; preset?: Slot }[] = [];
-		const selection = devicePeqStore.selection;
-		if (selection === null && caps.canEnable) {
-			out.push({ value: 'unknown', label: m.device_peq_eq_unknown(), disabled: true });
-		}
-		if (selection === 'other') {
-			out.push({ value: 'other', label: m.device_peq_eq_other(), disabled: true });
-		}
-		// The EQ the device holds on no preset. With the EQ off, picking it turns the EQ back on as
-		// it was: any preset picked would be loaded over it.
-		if (devicePeqStore.unsaved) {
-			const disabled = selection !== 'off';
-			out.push({ value: 'unsaved', label: m.device_peq_eq_unsaved(), disabled });
-		}
-		for (const slot of devicePeqStore.slots) {
-			out.push({ value: `p${slot.id}`, label: slot.name, preset: slot });
-		}
-		if (caps.canEnable) out.push({ value: 'off', label: m.device_peq_eq_off() });
-		return out;
-	});
-	/** Several memories: a dropdown. One or none (a walkplay dongle): an on/off switch. */
-	const hasPresets = $derived(
-		!!caps &&
-			devicePeqStore.slots.length > 1 &&
-			(caps.canEnable || caps.readsSlot || caps.writesSlot)
-	);
-	const hasOnOff = $derived(!!caps?.canEnable && devicePeqStore.slots.length <= 1);
-	const eqLabel = $derived(caps?.canEnable ? m.device_peq_eq_label() : m.device_peq_preset());
-	const eqValue = $derived.by(() => {
-		const selection = devicePeqStore.selection;
-		if (selection === null) return caps?.canEnable ? 'unknown' : '';
-		if (typeof selection === 'string') return selection;
-		return `p${selection}`;
-	});
 
 	const limitsSummary = $derived.by(() => {
 		const profile = connection?.profile;
@@ -150,11 +108,9 @@
 	/** Auto-write needs a device that can be written without restarting after each save. */
 	const canAutoWrite = $derived(!!caps?.canWrite && !caps.disconnectOnSave);
 
-	/** Device EQ's choices for its menu or sheet: the listed presets, and off where it can be. */
-	const eqChoices = $derived(eqOptions.filter((o) => !o.disabled));
-	const eqCurrentLabel = $derived(eqOptions.find((o) => o.value === eqValue)?.label ?? '');
-	/** The device's presets sheet, where it edits them: Device EQ opens it instead of a menu. */
-	let presetsOpen = $state(false);
+	/** The one status line, repeated here as text: the live region is the header's or the bar's. */
+	const status = $derived(barStatus());
+	const id = $props.id();
 </script>
 
 {#snippet link(href: string, text: string)}
@@ -171,44 +127,21 @@
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 {/snippet}
 
-<section
-	aria-labelledby={heading ? 'device-heading' : undefined}
-	aria-label={heading ? undefined : m.device_peq_label()}
-	class="flex flex-col gap-3 {heading ? 'rounded-xl bg-base-100 p-4 wide:rounded-r-none' : ''}"
->
-	{#if heading}
-		<h2 id="device-heading" class="text-sm font-semibold">{m.device_peq_label()}</h2>
-	{/if}
-
+<section aria-label={m.device_peq_label()} class="flex min-w-0 flex-col gap-3">
 	{#if !connection}
 		{#if devicePeqService.choice}
-			<fieldset class="flex flex-col gap-1">
-				<legend class="mb-1 text-sm text-base-content/70">
+			<div class="flex flex-col gap-2">
+				<p id="{id}-choice" class="text-sm text-base-content/70">
 					{isNative ? m.device_peq_choose_device_prompt() : m.device_peq_choose_prompt()}
-				</legend>
-				{#each devicePeqService.choice.candidates as candidate (candidate.id)}
-					<label
-						class="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-1 text-sm touch:min-h-12 touch:text-base"
-					>
-						<input
-							type="radio"
-							name="device-choice"
-							value={candidate.id}
-							bind:group={chosenId}
-							class="size-4 accent-primary touch:size-5"
-						/>
-						{candidate.label}
-					</label>
-				{/each}
-				<div class="mt-1 flex gap-2">
-					<Button
-						title={m.device_peq_choose_confirm()}
-						class="flex-1"
-						disabled={!chosenId || devicePeqStore.isConnecting}
-						onclick={() => devicePeqService.choose(chosenId)}
-					>
-						{m.device_peq_choose_confirm()}
-					</Button>
+				</p>
+				<OptionList
+					value={chosenId}
+					options={devicePeqService.choice.candidates.map((c) => ({ value: c.id, label: c.label }))}
+					label={isNative ? m.device_peq_choose_device_prompt() : m.device_peq_choose_prompt()}
+					onValueChange={(next) => (chosenId = next)}
+					class="-mx-3 overflow-hidden rounded-lg"
+				/>
+				<div class="flex gap-2">
 					<Button
 						title={m.device_peq_choose_cancel()}
 						variant="ghost"
@@ -217,12 +150,18 @@
 					>
 						{m.device_peq_choose_cancel()}
 					</Button>
+					<Button
+						title={m.device_peq_choose_confirm()}
+						class="flex-1"
+						disabled={!chosenId || devicePeqStore.isConnecting}
+						onclick={() => devicePeqService.choose(chosenId)}
+					>
+						{m.device_peq_choose_confirm()}
+					</Button>
 				</div>
-			</fieldset>
+			</div>
 		{:else}
-			{#if notice}
-				<p class="text-sm text-base-content/70">{notice.body}</p>
-			{/if}
+			<p class="text-sm text-base-content/70">{notice?.body ?? m.eq_empty_body()}</p>
 			<div class="flex flex-col gap-2">
 				{#if environment === 'android'}
 					<Button
@@ -249,7 +188,7 @@
 				{/if}
 				<Button
 					title={m.device_peq_connect_demo_title()}
-					variant="outline"
+					variant="ghost"
 					class="gap-2"
 					disabled={devicePeqStore.isConnecting}
 					onclick={() => devicePeqService.connect('demo')}
@@ -278,27 +217,37 @@
 			</p>
 		{/if}
 	{:else}
-		<div class="flex items-start justify-between gap-2">
-			<div class="min-w-0">
-				<p class="truncate font-medium">{connection.name}</p>
-				<p class="text-xs text-base-content/70 touch:text-sm">
-					{limitsSummary}{#if devicePeqStore.firmware}
-						· {m.device_peq_firmware({ version: devicePeqStore.firmware })}{/if}
-				</p>
+		<div class="flex flex-col gap-1">
+			<div class="flex items-start gap-2">
+				<span class="flex h-6 shrink-0 items-center"><StatusMark {status} dot /></span>
+				<p class="min-w-0 flex-1 font-medium wrap-anywhere">{connection.name}</p>
+				<Button
+					title={m.device_peq_disconnect()}
+					variant="ghost"
+					size="xs"
+					class="shrink-0"
+					onclick={() => devicePeqService.disconnect()}
+				>
+					{m.device_peq_disconnect()}
+				</Button>
 			</div>
-			<Button
-				title={m.device_peq_disconnect()}
-				variant="destructive"
-				size="sm"
-				class="mt-1 shrink-0"
-				onclick={() => devicePeqService.disconnect()}
-			>
-				{m.device_peq_disconnect()}
-			</Button>
+			<p class="text-xs text-base-content/70 touch:text-sm">
+				{limitsSummary}{#if devicePeqStore.firmware}
+					· {m.device_peq_firmware({ version: devicePeqStore.firmware })}{/if}
+			</p>
+			{#if status?.text}
+				<p
+					class="text-xs touch:text-sm {status.tone === 'error'
+						? 'text-error'
+						: 'text-base-content/70'}"
+				>
+					{status.text}
+				</p>
+			{/if}
 		</div>
 
 		<!-- Device profile status and urls -->
-		<div class="-mt-1 flex flex-wrap items-center gap-1 gap-x-3">
+		<div class="flex flex-wrap items-center gap-1 gap-x-3">
 			{#if statusBadge}
 				<Badge tone={statusBadge.tone}>{statusBadge.text}</Badge>
 			{/if}
@@ -323,16 +272,16 @@
 		<!-- What's worth knowing about the profile, as text rather than behind a popover. -->
 		{#if hasNotices}
 			<div
-				class="-mb-2 flex flex-row gap-2.5 rounded-lg px-3 py-2 text-xs touch:text-sm {noticesWarn
+				class="flex flex-row gap-2.5 rounded-lg px-3 py-2 text-xs touch:text-sm {noticesWarn
 					? 'bg-warning/10'
-					: 'bg-base-200'}"
+					: 'bg-base-content/5'}"
 				aria-label={m.device_peq_facts()}
 				role="group"
 			>
 				{#if noticesWarn}
-					<TriangleAlert class="size-4 text-warning" aria-hidden="true" />
+					<TriangleAlert class="size-4 shrink-0 text-warning" aria-hidden="true" />
 				{/if}
-				<div class="flex flex-col gap-1">
+				<div class="flex min-w-0 flex-col gap-1">
 					{#if isDemo}
 						<p>{m.device_peq_demo_notice()}</p>
 					{:else if connection.profileSource === 'guess'}
@@ -377,81 +326,47 @@
 				</Button>
 			</div>
 		{:else}
-			<section class="flex flex-col gap-2">
-				<div class="-mx-4 flex flex-col divide-y divide-base-content/10">
-					{#if devicePeqStore.canEditPresets}
-						<ListRow
-							label={eqLabel}
-							description={m.device_peq_presets_hint()}
-							disabled={devicePeqStore.isBusy}
-							onclick={() => (presetsOpen = true)}
-							buttonProps={{ 'aria-haspopup': 'dialog' }}
-						>
-							{#snippet trailing()}
-								<span class="max-w-32 truncate">{eqCurrentLabel}</span>
-								<ChevronRight class="ml-1 size-4" aria-hidden="true" />
-							{/snippet}
-						</ListRow>
-					{:else if hasPresets}
-						<SelectMenu
-							label={eqLabel}
-							value={eqValue}
-							options={eqChoices}
-							onValueChange={(next) => void devicePeqService.switchTo(next)}
-						>
-							{#snippet trigger(props)}
-								<ListRow
-									label={eqLabel}
-									description={caps?.canEnable
-										? m.device_peq_eq_hint()
-										: m.device_peq_preset_hint()}
-									disabled={devicePeqStore.isBusy}
-									buttonProps={props}
-								>
-									{#snippet trailing()}
-										<span class="max-w-32 truncate">{eqCurrentLabel}</span>
-										<ChevronDown class="ml-1 size-4" aria-hidden="true" />
-									{/snippet}
-								</ListRow>
-							{/snippet}
-						</SelectMenu>
-					{:else if hasOnOff}
-						<ListRow label={m.device_peq_eq_label()} for="device-eq-on">
-							{#snippet trailing()}
-								<Switch
-									id="device-eq-on"
-									bind:checked={
-										() => devicePeqStore.eqEnabled !== false,
-										(on) => void devicePeqService.switchTo(on ? 'on' : 'off')
-									}
-									disabled={devicePeqStore.isBusy}
-								/>
-							{/snippet}
-						</ListRow>
-					{/if}
-					{#if canAutoWrite}
-						<ListRow
-							label={m.device_peq_auto_write()}
-							description={m.settings_auto_write_hint()}
-							for="device-auto-write"
-						>
-							{#snippet trailing()}
-								<Switch
-									id="device-auto-write"
-									bind:checked={
-										() => devicePeqService.autoWriteOn, (on) => devicePeqService.setAutoWrite(on)
-									}
-								/>
-							{/snippet}
-						</ListRow>
-					{/if}
-				</div>
+			{#if deviceEqChoices.hasOnOff}
+				<label
+					for="device-eq-on"
+					class="flex min-h-8 cursor-pointer items-center gap-3 text-sm touch:min-h-12 touch:text-base"
+				>
+					<span class="min-w-0 flex-1">{m.device_peq_eq_label()}</span>
+					<Switch
+						id="device-eq-on"
+						size="sm"
+						bind:checked={
+							() => devicePeqStore.eqEnabled !== false,
+							(on) => void devicePeqService.switchTo(on ? 'on' : 'off')
+						}
+						disabled={devicePeqStore.isBusy}
+					/>
+				</label>
+			{/if}
+			{#if canAutoWrite}
+				<label
+					for="device-auto-write"
+					title={m.settings_auto_write_hint()}
+					class="flex min-h-8 cursor-pointer items-center gap-3 text-sm touch:min-h-12 touch:text-base"
+				>
+					<span class="min-w-0 flex-1">{m.device_peq_auto_write()}</span>
+					<Switch
+						id="device-auto-write"
+						size="sm"
+						bind:checked={
+							() => devicePeqService.autoWriteOn, (on) => devicePeqService.setAutoWrite(on)
+						}
+					/>
+				</label>
+			{/if}
 
+			{#if caps?.canRead || caps?.canWrite}
 				<div class="flex gap-2">
 					{#if caps?.canRead}
 						<Button
 							title={readTarget ? m.device_peq_read_title() : unreachable}
 							variant="outline"
+							size="sm"
 							class="flex-1"
 							disabled={!readTarget || devicePeqStore.isBusy}
 							onclick={() => devicePeqService.read()}
@@ -466,6 +381,7 @@
 								: builtIn
 									? m.device_peq_builtin()
 									: unreachable}
+							size="sm"
 							class="flex-1"
 							disabled={!writeTarget || devicePeqStore.isBusy}
 							onclick={() => devicePeqService.requestWrite()}
@@ -474,14 +390,7 @@
 						</Button>
 					{/if}
 				</div>
-
-				<!-- Device Controls. Such as USB mode, DAC filter, Volume, Gain, and more. -->
-				<div class="wide:-mb-2">
-					<DeviceControls />
-				</div>
-			</section>
+			{/if}
 		{/if}
 	{/if}
 </section>
-
-<DevicePresetsSheet bind:open={presetsOpen} choices={eqChoices} value={eqValue} />

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
 import DeviceControls from '#lib/components/device/DeviceControls.svelte';
-import SyncBar from '#lib/components/device/SyncBar.svelte';
+import DeviceBar from '#lib/components/device/DeviceBar.svelte';
 import { twoEqDevice } from '#lib/device-peq/__fixtures__/two-eq.js';
 import { OWN_EQ } from '#lib/device-peq/device-eqs.js';
 import { devicePeqService } from '#lib/services/device-peq-service.svelte.js';
@@ -11,6 +11,8 @@ import { eqStore } from '#lib/stores/eq-store.svelte.js';
 import { settingsStore } from '#lib/stores/settings-store.svelte.js';
 import EqControl from './EqControl.svelte';
 import EqSettings from './EqSettings.svelte';
+
+vi.mock('$app/navigation', () => ({ goto: vi.fn(async () => undefined) }));
 
 const headroom = () => page.getByRole('group', { name: 'Headroom' });
 const step = (name: string) => headroom().getByRole('radio', { name, exact: true });
@@ -86,7 +88,7 @@ describe('EqSettings', () => {
 		await onUserEq();
 		render(DeviceControls);
 		await expect.element(page.getByRole('button', { name: /^DAC filter/ })).toBeVisible();
-		await expect.element(page.getByRole('button', { name: /^Output gain/ })).toBeVisible();
+		await expect.element(page.getByRole('group', { name: 'Output gain' })).toBeVisible();
 		await expect.element(page.getByText('Headroom')).not.toBeInTheDocument();
 		await expect.element(page.getByText('Crossfeed')).not.toBeInTheDocument();
 		await expect.element(page.getByRole('slider')).not.toBeInTheDocument();
@@ -132,14 +134,14 @@ describe('EqSettings', () => {
 		const { state, writes, calls } = await onUserEq();
 		render(EqControl);
 		render(EqSettings);
-		render(SyncBar);
+		render(DeviceBar);
 		calls.length = 0;
 
 		await step('-12').click();
 		await expect.element(step('-12')).toBeChecked();
 		expect(writes).toEqual([['headroom', -12]]);
 		expect(state.controls.headroom).toBe(-12);
-		await expect.element(page.getByRole('status')).toHaveTextContent('Set Headroom to -12 dB.');
+		await expect.element(page.getByText(/Set Headroom to -12 dB\./)).toBeVisible();
 
 		slide(30);
 		await vi.waitFor(() =>
@@ -179,7 +181,7 @@ describe('EqSettings', () => {
 	it('says when the device refuses a change, and shows what it holds', async () => {
 		const { state } = await onUserEq();
 		render(EqSettings);
-		render(SyncBar);
+		render(DeviceBar);
 		// Switched off in the device's own app, behind this one.
 		state.enabled.usr = false;
 		await step('0').click();
