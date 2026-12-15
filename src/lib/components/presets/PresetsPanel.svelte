@@ -210,7 +210,7 @@
 					<li class="flex min-h-14 flex-wrap items-center gap-2 py-3 touch:min-h-16">
 						<div class="min-w-0 flex-1">
 							<p class="truncate text-sm font-medium touch:text-base">{entry.name}</p>
-							<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-base-content/60">
+							<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-base-content/70">
 								<span>{dateOf(entry.updatedAt)}</span>
 								{#each entry.tags as tag (tag)}
 									<Badge>{tag}</Badge>

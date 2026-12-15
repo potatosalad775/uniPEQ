@@ -168,7 +168,7 @@
 						class="w-20 [appearance:textfield] rounded-md bg-transparent px-1.5 py-1 text-right text-sm tabular-nums ring-1 outline-none focus:bg-base-200 focus:ring-accent/60 touch:h-9 touch:text-base [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none
 							{violation ? 'ring-error' : 'ring-base-content/25'}"
 					/>
-					<span class="w-5 text-xs text-base-content/60">{unit}</span>
+					<span class="w-5 text-xs text-base-content/70">{unit}</span>
 				</span>
 				<button
 					type="button"

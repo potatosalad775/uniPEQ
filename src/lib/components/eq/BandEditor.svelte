@@ -76,7 +76,7 @@
 			<h3 class="truncate text-sm font-semibold">
 				{m.eq_band_number({ band: index + 1 })} · {TYPE_LABEL[filter.type]()}
 				{#if slot.label}
-					<span class="font-normal text-base-content/60">· {slot.label}</span>
+					<span class="font-normal text-base-content/70">· {slot.label}</span>
 				{/if}
 			</h3>
 		{/if}
@@ -128,7 +128,7 @@
 				onChange={(gain, history) => set({ gain }, keyed(history))}
 			/>
 		{:else}
-			<p class="text-xs text-base-content/60">{m.eq_type_no_gain()}</p>
+			<p class="text-xs text-base-content/70">{m.eq_type_no_gain()}</p>
 		{/if}
 		<BandField
 			field="q"

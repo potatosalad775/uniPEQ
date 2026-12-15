@@ -52,8 +52,6 @@
 	--color-base-content: var(--color-base-content);
 	--color-primary: var(--color-primary);
 	--color-primary-content: var(--color-primary-content);
-	--color-secondary: var(--color-secondary);
-	--color-secondary-content: var(--color-secondary-content);
 	--color-accent: var(--color-accent);
 	--color-accent-content: var(--color-accent-content);
 	--color-neutral: var(--color-neutral);
@@ -66,7 +64,13 @@
 	--color-warning-content: var(--color-warning-content);
 	--color-error: var(--color-error);
 	--color-error-content: var(--color-error-content);
+	--color-overlay: var(--color-overlay);
+	--color-thumb: var(--color-thumb);
+	--color-graph-grid-major: var(--color-graph-grid-major);
+	--color-graph-grid-minor: var(--color-graph-grid-minor);
+	--color-graph-axis-label: var(--color-graph-axis-label);
 	--color-graph-grid-text: var(--color-graph-grid-text);
+	--color-graph-baseline: var(--color-graph-baseline);
 }
 
 /*
@@ -189,7 +193,7 @@ textarea,
 	margin-top: calc((4px - var(--thumb, 16px)) / 2);
 	border: none;
 	border-radius: 9999px;
-	background: var(--color-primary);
+	background: var(--color-thumb);
 	box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
 }
 
@@ -198,7 +202,7 @@ textarea,
 	height: var(--thumb, 16px);
 	border: none;
 	border-radius: 9999px;
-	background: var(--color-primary);
+	background: var(--color-thumb);
 	box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
 }
 

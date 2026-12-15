@@ -225,6 +225,7 @@
 	"device_peq_status_maintainer": "Verified",
 	"device_peq_status_simulated": "Simulated device",
 	"device_peq_view_profile": "View in the eqcaps inspector",
+	"loading": "Loading",
 	"dialog_close": "Close",
 	"eq_add_band_title": "Add a band",
 	"eq_band_editor": "Band editor",

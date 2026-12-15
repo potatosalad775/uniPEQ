@@ -281,7 +281,7 @@
 		<div class="flex items-start justify-between gap-2">
 			<div class="min-w-0">
 				<p class="truncate font-medium">{connection.name}</p>
-				<p class="text-xs text-base-content/60 touch:text-sm">
+				<p class="text-xs text-base-content/70 touch:text-sm">
 					{limitsSummary}{#if devicePeqStore.firmware}
 						· {m.device_peq_firmware({ version: devicePeqStore.firmware })}{/if}
 				</p>

@@ -8,13 +8,12 @@
 	// TypeScript refuses to represent.
 	type Props = WithChildren<Button.RootProps> & {
 		title: string;
-		variant?:
-			'primary' | 'secondary' | 'accent' | 'muted' | 'destructive' | 'outline' | 'ghost' | 'link';
+		variant?: 'primary' | 'muted' | 'destructive' | 'outline' | 'ghost' | 'link';
 		size?: 'xs' | 'sm' | 'md' | 'lg' | 'toolbar' | 'icon' | 'icon-sm' | 'icon-xs';
 		/**
 		 * Highlight the button while the surface it opens is showing. bits-ui puts
-		 * `data-state="open"` on a trigger, and popover triggers want the accent
-		 * treatment rather than the muted default below.
+		 * `data-state="open"` on a trigger, and popover triggers want the pressed wash
+		 * rather than the raised default below.
 		 */
 		activeOnOpen?: boolean;
 	};
@@ -30,8 +29,6 @@
 
 	const variantClasses = {
 		primary: 'bg-primary text-primary-content hover:bg-primary/90',
-		secondary: 'bg-secondary text-secondary-content hover:bg-secondary/80',
-		accent: 'bg-accent text-accent-content hover:bg-accent/80',
 		muted: 'bg-base-300 text-base-content hover:bg-base-300/60',
 		destructive: 'bg-error text-error-content hover:bg-error/90',
 		outline: 'ring ring-base-content/20 bg-inherit text-base-content hover:bg-base-content/10',
@@ -58,7 +55,7 @@
 	const base =
 		'inline-flex cursor-pointer items-center justify-center rounded-md font-medium touch:rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[state=open]:bg-base-100';
 
-	const activeOnOpenClasses = 'data-[state=open]:bg-accent data-[state=open]:text-accent-content';
+	const activeOnOpenClasses = 'data-[state=open]:bg-base-content/10';
 
 	/**
 	 * Merged rather than concatenated. Two conflicting Tailwind utilities have equal

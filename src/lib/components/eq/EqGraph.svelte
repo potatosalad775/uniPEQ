@@ -352,7 +352,7 @@
 						x2={xOf(f, plot)}
 						y1={PAD.top}
 						y2={height - PAD.bottom}
-						class="stroke-base-content/10"
+						class="stroke-graph-grid-major"
 					/>
 					<text
 						x={xOf(f, plot)}
@@ -369,7 +369,7 @@
 						x2={width - PAD.right}
 						y1={yOf(d, plot)}
 						y2={yOf(d, plot)}
-						class={d === 0 ? 'stroke-base-content/30' : 'stroke-base-content/10'}
+						class={d === 0 ? 'stroke-graph-baseline' : 'stroke-graph-grid-major'}
 					/>
 					<text
 						x={PAD.left - 4}
@@ -446,7 +446,7 @@
 
 	{#if filters.length === 0}
 		<p
-			class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 px-12 pt-16 text-center text-sm text-base-content/60"
+			class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 px-12 pt-16 text-center text-sm text-base-content/70"
 		>
 			{m.eq_graph_empty()}
 		</p>

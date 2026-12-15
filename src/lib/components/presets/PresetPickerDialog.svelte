@@ -81,7 +81,7 @@
 						<span class="min-w-0 flex-1">
 							<span class="block truncate text-sm font-medium">{entry.name}</span>
 							{#if entry.tags.length}
-								<span class="block truncate text-xs text-base-content/60">
+								<span class="block truncate text-xs text-base-content/70">
 									{entry.tags.join(', ')}
 								</span>
 							{/if}

@@ -55,7 +55,7 @@
 	<span class="flex min-w-0 flex-1 flex-col gap-0.5">
 		<span class="text-sm text-base-content touch:text-base">{label}</span>
 		{#if description}
-			<span class="text-xs text-base-content/60 touch:text-sm">{description}</span>
+			<span class="text-xs text-base-content/70 touch:text-sm">{description}</span>
 		{/if}
 	</span>
 {/snippet}

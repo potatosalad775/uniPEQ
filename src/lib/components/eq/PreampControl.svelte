@@ -64,7 +64,7 @@
 			<!-- The band rows' gain and Q columns. -->
 			<span class="w-[6.5ch] shrink-0 text-right whitespace-nowrap">
 				{formatGain(eqConstraintStore.preampValue)}
-				<span class="text-xs text-base-content/60">dB</span>
+				<span class="text-xs text-base-content/70">dB</span>
 			</span>
 			<span class="flex w-[6ch] shrink-0 justify-end">
 				{#if clips}
@@ -76,7 +76,7 @@
 				{/if}
 				{#if inlineEditor}
 					<ChevronDown
-						class="size-4 shrink-0 text-base-content/60 {open ? 'rotate-180' : ''}"
+						class="size-4 shrink-0 text-base-content/70 {open ? 'rotate-180' : ''}"
 						aria-hidden="true"
 					/>
 				{/if}

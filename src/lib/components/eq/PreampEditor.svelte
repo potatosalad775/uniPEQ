@@ -61,7 +61,7 @@
 			/>
 		{/if}
 		{#if control.unknown}
-			<p class="text-xs text-base-content/60">{m.eq_preamp_unknown()}</p>
+			<p class="text-xs text-base-content/70">{m.eq_preamp_unknown()}</p>
 		{/if}
 		{#if clips}
 			<p class="flex items-start gap-1.5 text-xs text-warning" role="status">

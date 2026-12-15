@@ -46,7 +46,7 @@
 						data-sveltekit-replacestate
 						aria-current={active ? 'page' : undefined}
 						class="group flex flex-col items-center gap-1 py-2 text-xs font-medium focus-visible:outline-none
-							{active ? 'text-base-content' : 'text-base-content/60 hover:text-base-content'}"
+							{active ? 'text-base-content' : 'text-base-content/70 hover:text-base-content'}"
 					>
 						<span
 							class="flex h-8 w-14 items-center justify-center rounded-full group-focus-visible:ring-2 group-focus-visible:ring-accent

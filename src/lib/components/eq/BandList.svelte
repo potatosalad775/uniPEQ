@@ -68,7 +68,7 @@
 	<div class="flex min-h-10 items-center gap-2 px-4 pt-2">
 		<h2 id="bands-heading" class="text-xs font-semibold tracking-wide text-primary uppercase">
 			{m.bands_label()}
-			<span class="ml-1 font-normal text-base-content/60 normal-case">
+			<span class="ml-1 font-normal text-base-content/70 normal-case">
 				{maxBands > 0
 					? m.bands_count_of({ count: eqStore.filters.length, max: maxBands })
 					: eqStore.filters.length}
@@ -124,17 +124,17 @@
 						</span>
 						<!-- Numbers at full size, units small: one line at 360 dp, columns in step. -->
 						<span class="min-w-0 flex-1 truncate">
-							{formatFreq(filter.freq)} <span class="text-xs text-base-content/60">Hz</span>
+							{formatFreq(filter.freq)} <span class="text-xs text-base-content/70">Hz</span>
 						</span>
 						<span class="w-[6.5ch] shrink-0 text-right whitespace-nowrap">
 							{#if usesGain(filter.type)}
-								{formatGain(filter.gain)} <span class="text-xs text-base-content/60">dB</span>
+								{formatGain(filter.gain)} <span class="text-xs text-base-content/70">dB</span>
 							{:else}
 								—
 							{/if}
 						</span>
 						<span class="w-[6ch] shrink-0 text-right whitespace-nowrap text-base-content/70">
-							<span class="text-xs text-base-content/60">Q</span>
+							<span class="text-xs text-base-content/70">Q</span>
 							{formatQ(filter.q)}
 						</span>
 						{#if flagged(i)}

@@ -45,6 +45,6 @@
 		</span>
 	{/if}
 	{#if connected}
-		<ChevronDown class="size-4 shrink-0 text-base-content/60" aria-hidden="true" />
+		<ChevronDown class="size-4 shrink-0 text-base-content/70" aria-hidden="true" />
 	{/if}
 </button>

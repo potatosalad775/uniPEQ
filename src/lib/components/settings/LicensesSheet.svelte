@@ -41,7 +41,7 @@
 				href="https://github.com/potatosalad775/uniPEQ"
 				target="_blank"
 				rel="noopener noreferrer"
-				class="text-accent underline"
+				class="text-primary underline"
 			>
 				github.com/potatosalad775/uniPEQ
 			</a>
@@ -74,7 +74,7 @@
 								href={notice.url}
 								target="_blank"
 								rel="noopener noreferrer"
-								class="mx-2 mb-2 block text-xs break-all text-accent underline"
+								class="mx-2 mb-2 block text-xs break-all text-primary underline"
 							>
 								{notice.url}
 							</a>
@@ -85,7 +85,7 @@
 				{/each}
 			</Accordion>
 		{:else}
-			<p class="text-sm text-base-content/60">{m.settings_licenses_dev()}</p>
+			<p class="text-sm text-base-content/70">{m.settings_licenses_dev()}</p>
 		{/if}
 	{/if}
 </Sheet>

@@ -33,7 +33,7 @@
 	{#if description}
 		<span class="flex flex-col">
 			{@render children()}
-			<span class="text-xs text-base-content/60">{description}</span>
+			<span class="text-xs text-base-content/70">{description}</span>
 		</span>
 	{:else}
 		{@render children()}

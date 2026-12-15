@@ -48,8 +48,8 @@
 	} as const;
 
 	const variantThumbClasses = {
-		accent: 'data-[state=checked]:bg-primary-content data-[state=unchecked]:bg-white',
-		muted: 'data-[state=checked]:bg-base-100 data-[state=unchecked]:bg-white'
+		accent: 'data-[state=checked]:bg-primary-content data-[state=unchecked]:bg-thumb',
+		muted: 'data-[state=checked]:bg-base-100 data-[state=unchecked]:bg-thumb'
 	} as const;
 </script>
 

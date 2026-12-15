@@ -45,6 +45,15 @@ describe('source conventions', () => {
 		expect(matches(SVELTE, /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g)).toEqual([]);
 	});
 
+	it('takes scrims, thumbs and quiet text from the tokens too', () => {
+		// Black and white don't change with the theme: a scrim is `bg-overlay`, a thumb `bg-thumb`.
+		expect(matches(SVELTE, /(?<![\w-])(?:[\w-]+:)*bg-(?:black|white)(?:\/\d+)?(?![\w-])/g)).toEqual(
+			[]
+		);
+		// `base-content/60` is 3.9:1 on the dark surfaces: the quietest text is `/70`.
+		expect(matches(SVELTE, /(?<![\w-])(?:[\w-]+:)*text-base-content\/60(?![\w-])/g)).toEqual([]);
+	});
+
 	it('pads for system bars with --inset-*, never a raw env()', () => {
 		// layout.css turns env() into --inset-*, with the fallbacks an old WebView needs.
 		const files = SOURCES.filter((f) => f !== 'src/routes/layout.css' && !f.endsWith('.spec.ts'));

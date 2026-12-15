@@ -5,7 +5,8 @@
  *
  * Components never use palette values directly; they use these tokens through the Tailwind
  * utilities mapped in src/routes/layout.css (`bg-base-100`, `text-primary`, …), with opacity
- * modifiers on `base-content` for secondary text and borders.
+ * modifiers on `base-content` for secondary text and borders. Selection is `primary` everywhere;
+ * `accent` is the focus ring only, and there is no second hue for emphasis.
  */
 
 :root {
@@ -24,20 +25,23 @@
 	--color-base-content: oklch(20% 0.042 265.755);
 	--color-primary: oklch(52% 0.19 258);
 	--color-primary-content: oklch(98% 0.01 258);
-	--color-secondary: oklch(60% 0.126 221.723);
-	--color-secondary-content: oklch(98% 0.019 200.873);
 	--color-accent: oklch(44% 0.017 285.786);
 	--color-accent-content: oklch(98% 0 0);
 	--color-neutral: oklch(44% 0.043 257.281);
 	--color-neutral-content: oklch(98% 0.003 247.858);
-	--color-info: oklch(68% 0.169 237.323);
+	--color-info: oklch(48% 0.14 240);
 	--color-info-content: oklch(97% 0.013 236.62);
-	--color-success: oklch(76% 0.233 130.85);
+	--color-success: oklch(48% 0.15 145);
 	--color-success-content: oklch(98% 0.031 120.757);
-	--color-warning: oklch(79% 0.184 86.047);
+	--color-warning: oklch(51% 0.12 70);
 	--color-warning-content: oklch(98% 0.026 102.212);
-	--color-error: oklch(64% 0.246 16.439);
+	--color-error: oklch(52% 0.21 20);
 	--color-error-content: oklch(96% 0.015 12.422);
+
+	/* ── Overlay ───────────────────────────────────────────────────────── */
+	/* The scrim behind sheets and dialogs; the switch and slider thumb. */
+	--color-overlay: rgb(0 0 0 / 0.4);
+	--color-thumb: #ffffff;
 }
 
 .dark {
@@ -55,8 +59,6 @@
 	--color-base-content: oklch(82.901% 0.031 222.959);
 	--color-primary: oklch(78% 0.12 250);
 	--color-primary-content: oklch(18% 0.04 258);
-	--color-secondary: oklch(73.375% 0.165 35.353);
-	--color-secondary-content: oklch(14.675% 0.033 35.353);
 	--color-accent: oklch(74.229% 0.133 311.379);
 	--color-accent-content: oklch(14.845% 0.026 311.379);
 	--color-neutral: oklch(24.731% 0.02 264.094);
@@ -67,6 +69,9 @@
 	--color-success-content: oklch(37% 0.077 168.94);
 	--color-warning: oklch(82% 0.189 84.429);
 	--color-warning-content: oklch(41% 0.112 45.904);
-	--color-error: oklch(71% 0.194 13.428);
+	--color-error: oklch(75% 0.17 13.428);
 	--color-error-content: oklch(27% 0.105 12.094);
+
+	/* ── Overlay ───────────────────────────────────────────────────────── */
+	--color-overlay: rgb(0 0 0 / 0.55);
 }

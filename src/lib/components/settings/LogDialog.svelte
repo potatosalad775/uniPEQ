@@ -69,7 +69,7 @@
 	</div>
 	{#snippet footer()}
 		<div class="flex flex-1 flex-row justify-between">
-			<Button title={m.settings_log_export_title()} variant="accent" size="md" onclick={exportLog}>
+			<Button title={m.settings_log_export_title()} variant="primary" size="md" onclick={exportLog}>
 				{m.settings_log_export()}
 			</Button>
 			<Button title={m.dialog_close()} size="md" onclick={() => (open = false)}>

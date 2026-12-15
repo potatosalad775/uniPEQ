@@ -225,6 +225,7 @@
 	"device_peq_status_maintainer": "검증됨",
 	"device_peq_status_simulated": "가상 기기",
 	"device_peq_view_profile": "eqcaps 인스펙터에서 보기",
+	"loading": "불러오는 중",
 	"dialog_close": "닫기",
 	"eq_add_band_title": "밴드 추가",
 	"eq_band_editor": "밴드 편집",

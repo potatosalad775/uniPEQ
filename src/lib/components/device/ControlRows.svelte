@@ -146,7 +146,7 @@
 				<!-- The unit once, after the numbers, as the band rows write theirs: three segments
 					with a unit each would leave a phone's row no room for the label. -->
 				{#if control.unit === 'dB'}
-					<span class="ml-1.5 text-xs text-base-content/60">dB</span>
+					<span class="ml-1.5 text-xs text-base-content/70">dB</span>
 				{/if}
 			{/snippet}
 		</ListRow>
