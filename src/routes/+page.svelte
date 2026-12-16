@@ -13,6 +13,7 @@
 	import EqNotes from '#lib/components/eq/EqNotes.svelte';
 	import EqSettings from '#lib/components/eq/EqSettings.svelte';
 	import PageBody from '#lib/components/layout/PageBody.svelte';
+	import { mockNoChannels, mockShort, mockVariant } from '#lib/mock.js';
 	import { wide } from '#lib/platform/media.svelte.js';
 	import { canConnectUsb, devicePeqService } from '#lib/services/device-peq-service.svelte.js';
 	import { devicePeqStore } from '#lib/stores/device-peq-store.svelte.js';
@@ -23,7 +24,8 @@
 	const hasDevice = $derived(eqConstraintStore.hasDevice);
 	/** The device has several EQs, or one per channel: the rows that say which the bands are. */
 	const scoped = $derived(
-		devicePeqStore.eqs.length > 1 || devicePeqStore.perChannel || !eqStore.linked
+		!mockNoChannels &&
+			(devicePeqStore.eqs.length > 1 || devicePeqStore.perChannel || !eqStore.linked)
 	);
 	const hasEqSettings = $derived(devicePeqStore.eqControls.length > 0);
 
@@ -88,6 +90,28 @@
 				<BandTable class="flex-1" />
 			</div>
 		</div>
+	{:else if mockVariant !== 'base'}
+		<div class="{mockShort ? 'min-h-[6.5rem]' : 'min-h-[7.5rem]'} flex-[1_1_0] border-b border-base-content/10" style:--graph-min="0px">
+			<EqGraph />
+		</div>
+		<div class="{mockShort ? 'mock-short' : ''} flex min-h-0 shrink flex-col gap-2.5 overflow-y-auto overscroll-y-contain px-4 py-2.5">
+			<EqNotes />
+			{#if scoped}
+				<div class="divide-y divide-base-content/10 rounded-xl bg-base-100">
+					<EqControl />
+					<ChannelControl />
+				</div>
+			{:else}
+				<EqControl />
+			{/if}
+			<BandStrip />
+			<EditorDock layout="phone" />
+			{#if hasEqSettings}
+				<div class="divide-y divide-base-content/10 rounded-xl bg-base-100">
+					<EqSettings />
+				</div>
+			{/if}
+		</div>
 	{:else}
 		<div class="h-[30dvh] min-h-44 shrink-0 border-b border-base-content/10">
 			<EqGraph />
@@ -117,3 +141,24 @@
 </div>
 
 <ReviewDialog />
+
+<style>
+	.mock-short {
+		gap: 0.5rem;
+		padding-block: 0.5rem;
+		--tape-height: 3rem;
+	}
+	.mock-short :global(.min-h-12) {
+		min-height: 2.5rem;
+		padding-block: 0.125rem;
+	}
+	.mock-short :global(section.p-4) {
+		padding: 0.625rem 0.75rem;
+	}
+	.mock-short :global(.h-14) {
+		height: 3rem;
+	}
+	.mock-short :global(.h-16) {
+		height: 3.5rem;
+	}
+</style>

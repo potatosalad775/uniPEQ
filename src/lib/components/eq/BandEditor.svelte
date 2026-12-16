@@ -36,6 +36,7 @@
 	} from '#lib/eq/eq-constraint.js';
 	import type { FieldSpec } from '#lib/eq/field-spec.js';
 	import type { EqFilter, FilterType } from '#lib/eq/model.js';
+	import { mockVariant } from '#lib/mock.js';
 	import * as m from '#lib/paraglide/messages.js';
 	import { editorTarget } from '#lib/stores/editor-target.svelte.js';
 	import { eqConstraintStore } from '#lib/stores/eq-constraint-store.svelte.js';
@@ -132,7 +133,7 @@
 		aria-label={m.eq_band_number({ band: index + 1 })}
 	>
 		<div class="flex min-h-10 items-center gap-1">
-			<h3 class="min-w-0 flex-1 truncate text-base font-semibold">
+			<h3 class="{mockVariant === 'base' ? 'min-w-0' : 'min-w-fit'} flex-1 truncate text-base font-semibold">
 				{m.eq_band_number({ band: index + 1 })}
 				{#if slot.label}
 					<span class="font-normal text-base-content/70">· {slot.label}</span>

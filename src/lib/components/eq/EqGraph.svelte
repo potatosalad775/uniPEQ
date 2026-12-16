@@ -323,7 +323,7 @@
 
 <div
 	class="relative h-full overflow-hidden bg-base-100 wide:rounded-xl"
-	style:min-height="12rem"
+	style:min-height="var(--graph-min, 12rem)"
 	bind:clientWidth={width}
 	bind:clientHeight={height}
 >
