@@ -145,7 +145,8 @@ from it; there is no tab bar and no rail.
 
 - 150 ms colour transitions on every control (instant while pressed on touch), 150 ms fades,
   sheets rise in 200 ms on `cubic-bezier(0.2, 0, 0, 1)`, the status line cross-fades in 150 ms.
-  The value wheel follows the finger 1:1 and coasts briefly on release. `prefers-reduced-motion` turns it all off; animations pause in the background.
+  The value wheel follows the finger 1:1 and coasts briefly on release. The phone's status line is
+  one line: a text too long for it slides to its end and back once, then rests. `prefers-reduced-motion` turns it all off; animations pause in the background.
 - Hover `bg-base-content/5`, pressed or highlighted `/10`, selected `primary`, focus
   `focus-visible:ring-2 ring-accent` on every control, Input included (inset on rows and the
   wheel), disabled `opacity-50 cursor-not-allowed`, busy `aria-busy="true"`.
@@ -186,7 +187,7 @@ one before writing markup.
 | A blocking decision | `ModalDialog`: cancel then action, right-aligned | |
 | A panel of controls | `Sheet` (modal; `modal={false}` when the page behind must stay live) | |
 | A transient result | `noticeStore` → `Toast` | |
-| Device and sync state | `DeviceBar` (phone), the `Sidebar` device card and the header status line (desktop): one status line and live region | a toast, a second status line, a top bar |
+| Device and sync state | `DeviceBar` (phone), the `Sidebar` device card and the header status line (desktop): one status line and live region; the bar's is one line high, and doesn't repeat the profile's name from the header | a toast, a second status line, a top bar |
 | Nothing to show yet | the `EqEmptyState` layout: icon disc, title, sentence, a primary and a ghost action | |
 | An explanation | `InfoPopover` | |
 
