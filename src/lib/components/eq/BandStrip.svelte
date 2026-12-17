@@ -6,7 +6,7 @@
 	node: picking either moves both, and the strip scrolls to keep it in view. The strip shows no
 	scrollbar; the chips fade out where they run under "All", which is what says there are more. A band at its flat
 	default shows its gain quietly, so the ones in use stand out; one the device won't take as it
-	is carries a warning dot.
+	is carries a warning dot, as does a preamp that leaves the bands too little room.
 -->
 <script lang="ts">
 	import { usesGain } from '@potatosalad775/eqcaps-core';
@@ -21,6 +21,7 @@
 
 	const target = $derived(editorTarget.current);
 	const hasPreamp = $derived(eqConstraintStore.preamp.kind === 'slider');
+	const clips = $derived(eqConstraintStore.preampClips);
 
 	let allOpen = $state(false);
 	let strip: HTMLDivElement;
@@ -59,6 +60,12 @@
 				<span class="text-[11px] tabular-nums {on ? '' : 'text-base-content/70'}">
 					{formatSigned(eqConstraintStore.preampValue)}
 				</span>
+				{#if clips !== null}
+					<span
+						class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-warning"
+						title={m.eq_preamp_clips({ needed: clips })}
+					></span>
+				{/if}
 			</button>
 		{/if}
 		{#each eqStore.filters as filter, i (i)}

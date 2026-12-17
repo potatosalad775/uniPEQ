@@ -10,6 +10,8 @@ import type { WheelScale } from './wheel-scale';
 
 export interface FieldSpec {
 	field: BandField;
+	/** Whose number it is (a band, on a channel): another gets a new wheel, so no coast reaches it. */
+	target: string;
 	label: string;
 	unit: string;
 	value: number;

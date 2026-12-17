@@ -14,6 +14,7 @@
 	import { EDIT_STEP, nudge, shownField, type BandField } from '#lib/eq/nudge.js';
 	import { wheelScale } from '#lib/eq/wheel-scale.js';
 	import * as m from '#lib/paraglide/messages.js';
+	import { eqConstraintStore } from '#lib/stores/eq-constraint-store.svelte.js';
 
 	let {
 		fields,
@@ -136,17 +137,23 @@
 	{/if}
 
 	{#if scale && !spec.locked}
-		<ValueWheel
-			value={spec.value}
-			{...scale}
-			label={spec.label}
-			valueText={valueText(spec)}
-			format={(v) => tickLabel(spec.field, v)}
-			disabled={spec.disabled}
-			onChange={(value, change) => applyWheel(spec, scale, value, change)}
-			onStep={(dir, coarse) =>
-				spec.onChange(nudge(spec.domain, spec.field, spec.value, dir, coarse), `key-${spec.field}`)}
-		/>
+		{#key `${spec.target}-${spec.field}`}
+			<!-- The editor's disabled fieldset doesn't reach the wheel, which is no form control. -->
+			<ValueWheel
+				value={spec.value}
+				{...scale}
+				label={spec.label}
+				valueText={valueText(spec)}
+				format={(v) => tickLabel(spec.field, v)}
+				disabled={spec.disabled || !eqConstraintStore.editable}
+				onChange={(value, change) => applyWheel(spec, scale, value, change)}
+				onStep={(dir, coarse) =>
+					spec.onChange(
+						nudge(spec.domain, spec.field, spec.value, dir, coarse),
+						`key-${spec.field}`
+					)}
+			/>
+		{/key}
 	{:else}
 		<p
 			class="flex h-(--wheel-height) items-center justify-center rounded-xl bg-base-200 px-4 text-center text-sm text-base-content/70"

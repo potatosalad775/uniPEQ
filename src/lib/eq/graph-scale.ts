@@ -75,7 +75,7 @@ export function dbRange(
 	for (const f of filters) if (usesGain(f.type)) used = Math.max(used, Math.abs(f.gain));
 	for (const r of response) {
 		if (r > used) used = r;
-		else if (tight && -r > used) used = Math.min(-r, 11);
+		else if (tight) used = Math.max(used, Math.min(-r, 11));
 	}
 	const full = Math.min(36, Math.ceil(Math.max(reach, used) / 6) * 6);
 	return tight ? Math.min(full, Math.ceil((used + 1) / 6) * 6) : full;

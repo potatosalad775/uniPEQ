@@ -64,6 +64,37 @@ describe('BandTable', () => {
 		await userEvent.keyboard('{Escape}');
 		expect(eqStore.filters[0].freq).toBe(100);
 	});
+
+	it('changes nothing when a cell is opened and left as it was', async () => {
+		const band = { types: ['PK' as const], freq: { min: 20, max: 20000, step: 1 } };
+		const grid = { min: 0.1, max: 10, step: 1 / 256 };
+		devicePeqStore.setConnected(
+			fakeConnection(
+				hardwareProfile('grid', {
+					bandCount: 4,
+					band: { ...band, q: grid, gain: { min: -12, max: 12, step: 0.1 } }
+				})
+			),
+			null
+		);
+		eqStore.replace([{ type: 'PK', freq: 100, q: 181 / 256, gain: 3 }], -3);
+		eqStore.history.clear();
+		render(BandTable);
+		await page.getByText('0.71', { exact: true }).dblClick();
+		await expect.element(page.getByRole('spinbutton', { name: 'Band 1 Q' })).toHaveValue(0.71);
+		await userEvent.keyboard('{Enter}');
+		await expect.element(page.getByRole('spinbutton')).not.toBeInTheDocument();
+		expect(eqStore.filters[0].q).toBe(181 / 256);
+		expect(eqStore.canUndo).toBe(false);
+	});
+
+	it('flags a preamp that leaves the bands too little room, whatever is picked', async () => {
+		render(BandTable);
+		const flag = rowOf(/Preamp/).getByRole('img', { name: /it may clip/ });
+		await expect.element(flag).not.toBeInTheDocument();
+		eqStore.update(0, { gain: 8 });
+		await expect.element(flag).toBeVisible();
+	});
 });
 
 describe('BandStrip', () => {
@@ -83,6 +114,14 @@ describe('BandStrip', () => {
 			.toHaveAttribute('aria-pressed', 'true');
 		await page.getByRole('button', { name: /^Preamp/ }).click();
 		expect(editorTarget.current).toBe('preamp');
+	});
+
+	it('flags a preamp that leaves the bands too little room, whatever is picked', async () => {
+		render(BandStrip);
+		const flag = page.getByRole('button', { name: /^Preamp/ }).getByTitle(/it may clip/);
+		await expect.element(flag).not.toBeInTheDocument();
+		eqStore.update(0, { gain: 8 });
+		await expect.element(flag).toBeInTheDocument();
 	});
 
 	it('opens every band as a list, and a row picked there closes it', async () => {

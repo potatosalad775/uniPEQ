@@ -87,6 +87,9 @@ describe('dbRange', () => {
 		// A dip counts on a short plot, but a notch's doesn't run the range away.
 		expect(dbRange(p, [band(-3), band(-3)], [-7], true)).toBe(12);
 		expect(dbRange(p, [], [-90], true)).toBe(12);
+		// Nor does a dip take back what a gain past ±12 needs.
+		expect(dbRange(p, [band(15)], [15, -20], true)).toBe(18);
+		expect(dbRange(p, [band(-14), band(-3)], [-15], true)).toBe(18);
 	});
 });
 

@@ -97,9 +97,11 @@
 
 	const fields = $derived.by((): FieldSpec[] => {
 		if (!filter || !slot) return [];
+		const target = `${eqStore.editing}-${index}`;
 		return [
 			{
 				field: 'gain',
+				target,
 				label: m.device_peq_field_gain(),
 				unit: 'dB',
 				value: filter.gain,
@@ -111,6 +113,7 @@
 			},
 			{
 				field: 'freq',
+				target,
 				label: m.device_peq_field_freq(),
 				unit: 'Hz',
 				value: filter.freq,
@@ -121,6 +124,7 @@
 			},
 			{
 				field: 'q',
+				target,
 				label: m.device_peq_field_q(),
 				unit: '',
 				value: filter.q,

@@ -5,7 +5,8 @@
 	card's title says how much is in play. A click picks the row for the docked editor (it is the
 	graph's selected node); arrow keys move between rows; a double click on a number, or Enter on
 	the row, edits it in place. No per-row buttons: reset and remove are in the editor's ⋮. A band
-	at its flat default reads quietly; one the device won't take as it is carries a flag.
+	at its flat default reads quietly; one the device won't take as it is carries a flag, as does a
+	preamp that leaves the bands too little room.
 -->
 <script lang="ts">
 	import { Plus, TriangleAlert, Volume2 } from '@lucide/svelte';
@@ -25,6 +26,7 @@
 
 	const target = $derived(editorTarget.current);
 	const hasPreamp = $derived(eqConstraintStore.preamp.kind === 'slider');
+	const clips = $derived(eqConstraintStore.preampClips);
 	const total = $derived(eqStore.filters.length);
 	const profile = $derived(eqConstraintStore.profile);
 
@@ -66,6 +68,8 @@
 		const filter = cell && eqStore.filters[cell.row];
 		const parsed = parseFloat(input.value);
 		if (!cell || !filter || !Number.isFinite(parsed)) return;
+		// Left as it was shown: the device's own value may be finer (Q 0.70703125 shows as 0.71).
+		if (parsed === shownField(cell.field, filter[cell.field])) return;
 		const slot = eqConstraintStore.slots[cell.row] ?? cell.row;
 		eqStore.update(cell.row, editFilter(filter, { [cell.field]: parsed }, profile, slot));
 	}
@@ -160,6 +164,13 @@
 								<span class="flex items-center gap-2">
 									{m.eq_preamp()}
 									{#if eqStore.autoPreamp}<Badge tone="primary">{m.eq_preamp_auto()}</Badge>{/if}
+									{#if clips !== null}
+										<TriangleAlert
+											class="size-4 shrink-0 text-warning"
+											aria-label={m.eq_preamp_clips({ needed: clips })}
+											role="img"
+										/>
+									{/if}
 								</span>
 							</td>
 							<td class={num}></td>
