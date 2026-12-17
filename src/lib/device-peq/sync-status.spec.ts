@@ -65,6 +65,24 @@ describe('syncStatus', () => {
 		expect(status({ operation: 'write', autoDueAt: 123 })?.tone).toBe('busy');
 	});
 
+	it('says "shortly" while auto-write will send the change, before its countdown starts', () => {
+		// The frame between an edit and its countdown, and a write being planned: never "changed".
+		expect(status({ autoWriting: true, inSync: false })).toEqual({
+			tone: 'pending',
+			text: 'Writing to the device shortly…'
+		});
+		// Unless something stops the write.
+		for (const stop of [
+			{ consentPending: true },
+			{ autoPaused: true },
+			{ builtIn: true },
+			{ unreachable: true },
+			{ message: 'No answer', messageIsError: true }
+		]) {
+			expect(status({ autoWriting: true, inSync: false, ...stop })?.tone).not.toBe('pending');
+		}
+	});
+
 	it('shows every operation under way', () => {
 		for (const operation of ['read', 'write', 'switch', 'control'] as const) {
 			expect(status({ operation, inSync: true })?.tone).toBe('busy');
