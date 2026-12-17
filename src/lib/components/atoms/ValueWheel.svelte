@@ -1,10 +1,10 @@
 <!--
 	A flat ruler tape dragged sideways to set one number (a band's gain, frequency or Q): precise
 	where a short slider is not, and it never needs the keyboard on a phone. The tape moves and the
-	needle holds still, so dragging left raises the value. One minor tick is one `step` (a linear
-	scale snaps to it; a `log` one, where a step is a fraction of an octave, moves smoothly); a
-	flick coasts briefly and stops at the limits, where the ticks end. The value itself is shown by
-	the caller (a readout, a number box): this only moves it.
+	needle holds still, so dragging left raises the value. It snaps to the ticks: one each `step`, or
+	the caller's own `ticks`; a value between two stays there until it is moved. A flick coasts
+	briefly and stops at the limits, where the ticks end. The value itself is shown by the caller (a
+	readout, a number box): this only moves it.
 	`role="slider"`: arrow keys step once, Page Up and Down ten times, Home and End jump to the
 	limits. `touch-action: none` on the tape only, so the page still scrolls from anywhere else.
 -->
@@ -24,9 +24,8 @@
 		value,
 		min,
 		max,
-		step,
-		scale = 'linear',
-		values,
+		step = 1,
+		ticks,
 		size = 'wheel',
 		format = String,
 		valueText,
@@ -39,11 +38,10 @@
 		value: number;
 		min: number;
 		max: number;
-		/** One minor tick: a value step when `linear`, a fraction of an octave when `log`. */
-		step: number;
-		scale?: 'linear' | 'log';
-		/** A value list in place of a range: one tick each. */
-		values?: readonly number[];
+		/** One minor tick; every fifth from 0 is a labelled major one. */
+		step?: number;
+		/** The ticks in place of even steps, lowest first, evenly spaced whatever their values. */
+		ticks?: readonly { value: number; major: boolean }[];
 		/** `wheel`: 88 to 132 px with the screen's height, on a phone. `tape`: 56 px, under a number box. */
 		size?: 'wheel' | 'tape';
 		/** A tick's label. */
@@ -70,30 +68,23 @@
 
 	const clean = (v: number) => Math.round(v * 1e10) / 1e10;
 	/** The tape's length in ticks. */
-	const count = $derived(
-		values
-			? values.length - 1
-			: scale === 'log'
-				? Math.log2(max / min) / step
-				: clean((max - min) / step)
-	);
+	const count = $derived(ticks ? ticks.length - 1 : clean((max - min) / step));
+	/** Steps from 0 to the first tick: labels count from 0, not from the limit (-15, -10 for -16). */
+	const fromZero = $derived(Math.round(min / step));
 
 	function positionOf(v: number): number {
-		if (values) {
-			let best = 0;
-			values.forEach((x, i) => {
-				if (Math.abs(x - v) < Math.abs(values[best] - v)) best = i;
-			});
-			return best;
+		if (ticks) {
+			const above = ticks.findIndex((t) => t.value >= v);
+			if (above <= 0) return above < 0 ? count : 0;
+			const [a, b] = [ticks[above - 1].value, ticks[above].value];
+			return above - (b - v) / (b - a);
 		}
-		const inside = Math.min(Math.max(v, min), max);
-		return scale === 'log' ? Math.log2(inside / min) / step : (inside - min) / step;
+		return (Math.min(Math.max(v, min), max) - min) / step;
 	}
 
 	function valueAt(position: number): number {
 		const p = Math.min(Math.max(position, 0), count);
-		if (values) return values[Math.round(p)];
-		if (scale === 'log') return Math.min(max, min * 2 ** (p * step));
+		if (ticks) return ticks[Math.round(p)].value;
 		// The last tick of a range that isn't a whole number of steps is the limit itself.
 		return Math.min(max, clean(min + Math.round(p) * step));
 	}
@@ -103,13 +94,17 @@
 	const position = $derived(held ?? positionOf(value));
 
 	let width = $state(0);
-	const ticks = $derived.by(() => {
+	const marks = $derived.by(() => {
 		const half = width / 2 / TICK;
 		const first = Math.max(0, Math.ceil(position - half));
 		const last = Math.min(Math.floor(count + 1e-9), Math.floor(position + half));
 		const out: { i: number; x: number; major: boolean }[] = [];
 		for (let i = first; i <= last; i++) {
-			out.push({ i, x: width / 2 + (i - position) * TICK, major: i % MAJOR === 0 });
+			out.push({
+				i,
+				x: width / 2 + (i - position) * TICK,
+				major: ticks ? ticks[i].major : (i + fromZero) % MAJOR === 0
+			});
 		}
 		return out;
 	});
@@ -204,8 +199,7 @@
 		if (limit !== null) return onChange(valueAt(limit), 'key');
 		const [dir, coarse] = [key[0], key[1] || e.shiftKey];
 		if (onStep) return onStep(dir, coarse);
-		const from = scale === 'log' && !values ? position : Math.round(position);
-		onChange(valueAt(from + dir * (coarse ? 10 : 1)), 'key');
+		onChange(valueAt(Math.round(position) + dir * (coarse ? 10 : 1)), 'key');
 	}
 
 	$effect(() => () => cancelAnimationFrame(frame));
@@ -235,7 +229,7 @@
 >
 	{#if width > 0}
 		<svg {width} height="100%" class="absolute inset-0 h-full" aria-hidden="true">
-			{#each ticks as tick (tick.i)}
+			{#each marks as tick (tick.i)}
 				<line
 					x1={tick.x}
 					x2={tick.x}

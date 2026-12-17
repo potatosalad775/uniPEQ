@@ -71,11 +71,11 @@ describe('EqGraph', () => {
 		expect(eqStore.selected).toBe(1);
 
 		await userEvent.keyboard('{ArrowRight}');
-		expect(eqStore.filters[1].freq).toBe(1029);
+		expect(eqStore.filters[1].freq).toBe(1050);
 		await userEvent.keyboard('{ArrowUp}');
 		expect(eqStore.filters[1].gain).toBe(-1.9);
 		await userEvent.keyboard('{PageUp}');
-		expect(eqStore.filters[1].q).toBe(1.06);
+		expect(eqStore.filters[1].q).toBe(1.05);
 		await userEvent.keyboard('{Delete}');
 		expect(eqStore.filters).toHaveLength(1);
 	});

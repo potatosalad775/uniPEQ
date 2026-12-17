@@ -112,7 +112,7 @@
 				valueText={valueText(spec)}
 				format={(v) => tickLabel(field, v)}
 				disabled={off}
-				onChange={(value, change) => applyWheel(spec, scale, value, change)}
+				onChange={(value, change) => applyWheel(spec, value, change)}
 				onStep={(dir, coarse) =>
 					spec.onChange(nudge(spec.domain, field, spec.value, dir, coarse), `key-${field}`)}
 			/>

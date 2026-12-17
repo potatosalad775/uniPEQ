@@ -1,6 +1,7 @@
 <!--
 	Copied from modernGraphTool src/lib/components/atoms/SegmentedControl.svelte @ 23ddc4dd. uniPEQ:
-	40 px items under `touch:`, and an option can be disabled on its own.
+	40 px items under `touch:`, an option can be disabled on its own, and a label never wraps: equal
+	shares of a control as wide as its labels leave the widest one a pixel short.
 -->
 <script lang="ts" generics="T extends string">
 	import { ToggleGroup } from 'bits-ui';
@@ -54,7 +55,7 @@
 			value={option.value}
 			title={option.title}
 			disabled={option.disabled}
-			class="relative flex-1 border-base-content/20 bg-base-100 px-2 py-1 text-xs font-medium text-base-content/70 transition-colors not-first:border-l first:rounded-l-md last:rounded-r-md hover:bg-base-content/5 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 data-[state=on]:bg-primary data-[state=on]:text-primary-content touch:min-h-10 touch:text-sm"
+			class="relative flex-1 border-base-content/20 bg-base-100 px-2 py-1 text-xs font-medium whitespace-nowrap text-base-content/70 transition-colors not-first:border-l first:rounded-l-md last:rounded-r-md hover:bg-base-content/5 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 data-[state=on]:bg-primary data-[state=on]:text-primary-content touch:min-h-10 touch:text-sm"
 		>
 			{option.label}
 		</ToggleGroup.Item>
