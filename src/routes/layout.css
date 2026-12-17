@@ -240,27 +240,40 @@ textarea,
 }
 
 /* ─── Scrollbars ──────────────────────────────────────────────────────────── */
-::-webkit-scrollbar {
-	width: 6px;
-	height: 6px;
-}
-
-::-webkit-scrollbar-track {
-	background: color-mix(in oklch, var(--color-base-content) 5%, transparent);
-}
-
-::-webkit-scrollbar-thumb {
-	background: color-mix(in oklch, var(--color-base-content) 20%, transparent);
-	border-radius: 3px;
-}
-
-/* In the base layer, so a utility (`scrollbar-none` on the band strip and the chips) can still
-   turn it off: an unlayered rule would win over every utility. */
+/*
+ * A mouse gets a thin scrollbar in the theme's ink. A finger keeps the platform's own: Android
+ * draws an overlay that shows while scrolling and fades, where a styled one would sit under every
+ * scroller for good. In the base layer, so `scrollbar-none` (the band strip, the chips, which say
+ * they scroll by running under an edge) still turns it off.
+ */
 @layer base {
-	* {
-		scrollbar-width: thin;
-		scrollbar-color: color-mix(in oklch, var(--color-base-content) 20%, transparent)
-			color-mix(in oklch, var(--color-base-content) 5%, transparent);
+	@media (pointer: fine) {
+		::-webkit-scrollbar {
+			width: 6px;
+			height: 6px;
+		}
+
+		::-webkit-scrollbar-track {
+			background: color-mix(in oklch, var(--color-base-content) 5%, transparent);
+		}
+
+		::-webkit-scrollbar-thumb {
+			background: color-mix(in oklch, var(--color-base-content) 20%, transparent);
+			border-radius: 3px;
+		}
+
+		* {
+			scrollbar-width: thin;
+			scrollbar-color: color-mix(in oklch, var(--color-base-content) 20%, transparent)
+				color-mix(in oklch, var(--color-base-content) 5%, transparent);
+		}
+	}
+}
+
+/* A WebView before Chromium 121 doesn't know `scrollbar-width` and draws the -webkit- one. */
+@layer utilities {
+	.scrollbar-none::-webkit-scrollbar {
+		display: none;
 	}
 }
 

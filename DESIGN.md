@@ -150,6 +150,9 @@ from it; there is no tab bar and no rail.
   `focus-visible:ring-2 ring-accent` on every control, Input included (inset on rows and the
   wheel), disabled `opacity-50 cursor-not-allowed`, busy `aria-busy="true"`.
 - Text selection is off outside inputs.
+- Scrollbars: a mouse gets a thin one in the theme's ink; a finger keeps the platform's overlay
+  one. A row that scrolls sideways (the band strip, chips) shows none (`scrollbar-none`): its
+  items run under the edge, faded, which says there are more.
 
 ## Icons
 
