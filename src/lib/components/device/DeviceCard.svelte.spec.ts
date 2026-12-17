@@ -416,8 +416,7 @@ describe('DeviceCard with a device that edits its presets', () => {
 		await expect.element(eqSwitch()).toBeVisible();
 		await edit().click();
 		await expect.element(page.getByText('3 of 4 used. Pick a name to rename it.')).toBeVisible();
-		// The switch makes way, each preset has its rename and its ✕, and a last cell adds one.
-		await expect.element(eqSwitch()).not.toBeInTheDocument();
+		// Each preset has its rename and its ✕, and a last cell adds one.
 		for (const name of ['Bass', 'Airy', 'Warm']) {
 			await expect.element(renameOf(name)).toBeVisible();
 			await expect.element(deleteOf(name)).toBeVisible();

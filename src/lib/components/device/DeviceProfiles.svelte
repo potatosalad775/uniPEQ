@@ -4,8 +4,8 @@
 	border, a writable one is outlined, and the one the device is on is `primary`. Picking one
 	switches the device to it and reads it.
 
-	Where the device can turn its EQ off, that is a switch over the grid, not one more cell: off is
-	no profile. While it is off the grid dims and keeps the preset the EQ comes back on marked, and a
+	Where the device can turn its EQ off, that is a switch over the section's heading, not one more
+	cell: off is no profile, and the heading stays right on its grid. While it is off the grid dims and keeps the preset the EQ comes back on marked, and a
 	line names it; picking any preset turns the EQ on with it. Where the device is somewhere that
 	can't be picked (a preset it doesn't list, an EQ on no preset), a line says so.
 
@@ -129,6 +129,30 @@
 
 {#if shown}
 	<section aria-labelledby="{id}-heading" class="flex flex-col gap-2">
+		{#if hasSwitch}
+			<label
+				for="{id}-eq"
+				title={m.device_peq_eq_switch_hint()}
+				class="flex min-h-8 cursor-pointer items-center gap-2.5 text-sm font-medium touch:min-h-12 touch:text-base"
+			>
+				<Power
+					class="size-4 shrink-0 {off ? 'text-base-content/70' : 'text-primary'}"
+					aria-hidden="true"
+				/>
+				<span class="min-w-0 flex-1">{m.device_peq_eq_label()}</span>
+				<Switch
+					id="{id}-eq"
+					size="sm"
+					bind:checked={() => !off, (on) => void devicePeqService.switchTo(on ? 'on' : 'off')}
+					disabled={busy}
+				/>
+			</label>
+			{#if off && resume}
+				<p class="text-xs text-base-content/70 touch:text-sm">
+					{m.device_peq_eq_off_note({ profile: resume.label })}
+				</p>
+			{/if}
+		{/if}
 		<div class="flex min-h-8 items-center gap-2">
 			<h2
 				id="{id}-heading"
@@ -156,29 +180,6 @@
 				{#if room !== null}{m.device_peq_presets_count({ count, max: room })}.{/if}
 				{m.device_peq_presets_edit_hint()}
 			</p>
-		{:else if hasSwitch}
-			<label
-				for="{id}-eq"
-				title={m.device_peq_eq_switch_hint()}
-				class="flex min-h-8 cursor-pointer items-center gap-2.5 text-sm font-medium touch:min-h-12 touch:text-base"
-			>
-				<Power
-					class="size-4 shrink-0 {off ? 'text-base-content/70' : 'text-primary'}"
-					aria-hidden="true"
-				/>
-				<span class="min-w-0 flex-1">{m.device_peq_eq_label()}</span>
-				<Switch
-					id="{id}-eq"
-					size="sm"
-					bind:checked={() => !off, (on) => void devicePeqService.switchTo(on ? 'on' : 'off')}
-					disabled={busy}
-				/>
-			</label>
-			{#if off && resume}
-				<p class="text-xs text-base-content/70 touch:text-sm">
-					{m.device_peq_eq_off_note({ profile: resume.label })}
-				</p>
-			{/if}
 		{/if}
 		{#if elsewhere}
 			<p class="text-xs text-base-content/70 touch:text-sm">
