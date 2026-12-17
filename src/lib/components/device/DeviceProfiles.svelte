@@ -92,6 +92,7 @@
 			{/each}
 		</div>
 	</section>
-
-	<DevicePresetsSheet bind:open={presetsOpen} {choices} {value} />
 {/if}
+
+<!-- Outside the block: it closes itself when the device goes, so it has to outlive the grid. -->
+<DevicePresetsSheet bind:open={presetsOpen} {choices} {value} />

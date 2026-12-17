@@ -7,6 +7,7 @@
 	import { wide } from '#lib/platform/media.svelte.js';
 	import LinkApprovalDialog from '#lib/components/link/LinkApprovalDialog.svelte';
 	import LinkBatteryDialog from '#lib/components/link/LinkBatteryDialog.svelte';
+	import ReviewDialog from '#lib/components/device/ReviewDialog.svelte';
 	import VolumeWarningDialog from '#lib/components/device/VolumeWarningDialog.svelte';
 	import IntroDialog from '#lib/components/intro/IntroDialog.svelte';
 	import Sidebar from './Sidebar.svelte';
@@ -50,4 +51,5 @@
 <LinkApprovalDialog />
 <LinkBatteryDialog />
 <VolumeWarningDialog />
+<ReviewDialog />
 <IntroDialog />

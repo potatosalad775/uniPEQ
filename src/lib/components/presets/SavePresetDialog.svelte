@@ -12,7 +12,10 @@
 	import { presetStore } from '#lib/stores/preset-store.svelte.js';
 	import { describePresetError } from './preset-messages';
 
-	let { open = $bindable(false) }: { open?: boolean } = $props();
+	let {
+		open = $bindable(false),
+		onFail
+	}: { open?: boolean; /** Saving failed, as the toast says. */ onFail?: () => void } = $props();
 
 	let name = $state('');
 	let tags = $state('');
@@ -33,6 +36,7 @@
 		} catch (err) {
 			logger.error('preset save failed:', err instanceof Error ? err.message : String(err));
 			noticeStore.say(describePresetError(err), true);
+			onFail?.();
 		}
 	}
 </script>

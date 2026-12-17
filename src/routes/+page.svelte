@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import DeviceBar from '#lib/components/device/DeviceBar.svelte';
-	import ReviewDialog from '#lib/components/device/ReviewDialog.svelte';
 	import BandStrip from '#lib/components/eq/BandStrip.svelte';
 	import BandTable from '#lib/components/eq/BandTable.svelte';
 	import ChannelControl from '#lib/components/eq/ChannelControl.svelte';
@@ -62,13 +61,13 @@
 	<EqHeader />
 	{#if !hasDevice}
 		<div
-			class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain wide:mx-4 wide:mb-4 wide:rounded-xl wide:bg-base-100"
+			class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain wide:mx-4 wide:mb-[calc(1rem+var(--inset-bottom))] wide:rounded-xl wide:bg-base-100"
 		>
 			<EqEmptyState onConnect={wide.current || !canConnectUsb ? undefined : connect} />
 		</div>
 	{:else if wide.current}
 		<div
-			class="flex min-h-0 flex-1 flex-wrap content-start gap-4 overflow-y-auto overscroll-y-contain px-4 pb-4"
+			class="flex min-h-0 flex-1 flex-wrap content-start gap-4 overflow-y-auto overscroll-y-contain px-4 pb-[calc(1rem+var(--inset-bottom))]"
 		>
 			<div class="flex min-h-full min-w-0 grow-2 basis-(--editor-column-min) flex-col gap-4">
 				<div class="min-h-56 flex-1 overflow-hidden rounded-xl">
@@ -117,5 +116,3 @@
 		<DeviceBar />
 	{/if}
 </div>
-
-<ReviewDialog />
