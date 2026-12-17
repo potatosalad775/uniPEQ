@@ -16,6 +16,7 @@
 	import { EDIT_STEP, nudge, shownField } from '#lib/eq/nudge.js';
 	import { wheelScale } from '#lib/eq/wheel-scale.js';
 	import * as m from '#lib/paraglide/messages.js';
+	import { eqConstraintStore } from '#lib/stores/eq-constraint-store.svelte.js';
 
 	let { spec, class: className = '' }: { spec: FieldSpec; class?: string } = $props();
 
@@ -25,7 +26,8 @@
 	const hint = $derived(domainHint(spec.domain, spec.unit, EDIT_STEP[field]));
 	const shown = $derived(String(shownField(field, spec.value)));
 	const scale = $derived(wheelScale(spec.domain, field));
-	const off = $derived(!!spec.unused || !!spec.disabled);
+	/** The editor's disabled fieldset doesn't reach the tape, which is no form control. */
+	const off = $derived(!!spec.unused || !!spec.disabled || !eqConstraintStore.editable);
 
 	let focusValue: number | null = null;
 	let editing = $state(false);
@@ -101,18 +103,20 @@
 		{/if}
 	</div>
 	{#if scale && !spec.locked}
-		<ValueWheel
-			size="tape"
-			value={spec.value}
-			{...scale}
-			label={spec.label}
-			valueText={valueText(spec)}
-			format={(v) => tickLabel(field, v)}
-			disabled={off}
-			onChange={(value, change) => applyWheel(spec, scale, value, change)}
-			onStep={(dir, coarse) =>
-				spec.onChange(nudge(spec.domain, field, spec.value, dir, coarse), `key-${field}`)}
-		/>
+		{#key spec.target}
+			<ValueWheel
+				size="tape"
+				value={spec.value}
+				{...scale}
+				label={spec.label}
+				valueText={valueText(spec)}
+				format={(v) => tickLabel(field, v)}
+				disabled={off}
+				onChange={(value, change) => applyWheel(spec, scale, value, change)}
+				onStep={(dir, coarse) =>
+					spec.onChange(nudge(spec.domain, field, spec.value, dir, coarse), `key-${field}`)}
+			/>
+		{/key}
 	{/if}
 	{#if !spec.unused && !spec.locked}
 		<p

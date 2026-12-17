@@ -233,6 +233,7 @@
 	"eq_domain_values": "{count}개 값",
 	"eq_field_allowed": "허용 범위: {allowed}",
 	"eq_field_locked": "기기에서 고정된 값",
+	"eq_field_type_value": "다시 탭하면 값을 직접 입력할 수 있습니다",
 	"eq_field_violation": "기기가 받을 수 없는 값입니다. 허용 범위: {allowed}",
 	"eq_fit": "맞추기",
 	"eq_fit_title": "밴드를 기기 제한에 맞춥니다",

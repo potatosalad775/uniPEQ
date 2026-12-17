@@ -44,8 +44,9 @@ neither has a dark counterpart **(checked)**.
 | SVG graph | `graph-grid-major`, `-minor`, `-axis-label`, `-grid-text`, `-baseline` | `fill-graph-grid-text` |
 
 There is no `secondary`: a second emphasis is `outline` or `muted`, not a second hue. Selection
-has two strengths. A control you pick one of (chip, segment, band chip, mode button, device
-profile) fills with `primary`. A current row in a list or table (a saved profile, a band, an
+has two strengths. A control you pick one of (chip, segment, band chip, field tab, device
+profile) fills with `primary`; a picked field tab whose value the device won't take fills with
+`error` instead. A current row in a list or table (a saved profile, a band, an
 option, a tab) takes a `primary` wash at 10–12% and keeps its ink.
 
 Every status colour reads as text on `base-100` at 5.3:1 or better in both themes, carries its
@@ -67,14 +68,14 @@ Quieter ink is `base-content` at an opacity, never a grey:
 ## Type
 
 Pretendard Variable, then the system stack. Tailwind sizes: `text-xs` 12/16, `text-sm` 14/20,
-`text-base` 16/24, `text-lg` 18/28, plus 36/44 (the value readout), 11 px (badges) and 10 px (graph
+`text-base` 16/24, `text-lg` 18/28, plus `text-2xl` 24/32 (the value readout), 11 px (badges) and 10 px (graph
 labels, the xs Button). Weights 400, 500 (`font-medium`, controls), 600 (`font-semibold`, titles
 and values); no bold. Numbers that change in place use `tabular-nums`.
 
 | style | classes | where |
 |---|---|---|
 | title | `text-lg font-semibold` | profile name, dialog, empty state |
-| readout | 36/44 `font-semibold tabular-nums` | the value being edited in the band editor |
+| readout | `text-2xl` 24/32 `font-semibold tabular-nums` | the value being edited: the picked field tab of the phone's band editor |
 | sheet title | `text-base font-semibold` | bottom sheets |
 | body | `text-sm`, `touch:text-base` | rows, menu items, descriptions, toasts |
 | label | `text-sm font-medium` / `text-xs font-medium` | md / sm Buttons, chips, segments, tabs |
@@ -86,13 +87,18 @@ and values); no bold. Numbers that change in place use `tabular-nums`.
 - 4 px grid. The page gutter is `px-4` on every edge; the default gap is `gap-2`; rows and menu
   items pad `px-3`/`px-4`.
 - **Touch is a pointer, not a width.** The `touch:` variant (`pointer: coarse`) grows every control
-  to a finger target: 48 px default, 56 px list rows, band chips and mode buttons, 40 px secondary, 32 px only inside a larger
-  tappable row. A mouse keeps the compact sizes.
+  to a finger target: 48 px default, 56 px list rows, 40 px secondary, 32 px only inside a larger
+  tappable row. Band chips (48 to 56 px) and field tabs (56 to 64 px) follow the screen's height. A mouse keeps the compact sizes.
 - A Button's size comes from its `size` prop, never from `class` **(checked:
   `button-sizes.spec.ts`)**. A missing size goes into `Button.svelte`.
 - Fixed sizes the layout shares are variables in `layout.css`: `--sidebar-width`, the two column
-  minimums (`--editor-column-min`, `--band-column-min`), `--wheel-height`, `--tape-height` and
-  `--band-strip-item`.
+  minimums (`--editor-column-min`, `--band-column-min`), `--tape-height`, `--band-strip-item` and
+  `--graph-min`.
+- **A short screen is not a breakpoint.** The phone's EQ screen has to fit a 4.7-inch player
+  (375 × 667 with a navigation bar) as well as a large phone, so the sizes that decide it follow
+  the screen's height between two limits, with `clamp()` on `dvh`, reaching the larger one at
+  about 780 px: `--wheel-height` (88 to 132 px), `--field-tab-height`, `--band-strip-height` and
+  `--eq-gap`. No `max-height` media query, no second set of classes.
 - Radius: `rounded-md` controls, `rounded-lg` popovers and the toast, `rounded-xl` cards, band
   chips and the value wheel, `rounded-t-2xl` sheets, `rounded-full` chips, badges, switches, the
   profile switcher and every Button under touch.
@@ -111,8 +117,13 @@ from it; there is no tab bar and no rail.
 - **Phone, top to bottom:** a header with the ProfileSwitcher on the left and undo, redo and ⋮ (app
   settings) on the right; the EqGraph; the BandStrip; the BandEditor docked on the page, not in a
   sheet; the DeviceBar pinned at the bottom, which opens the Device screen (a route, `/device`, as Settings
-  is: Back returns to the EQ). The header, the graph and the DeviceBar hold still; the rest
-  scrolls.
+  is: Back returns to the EQ). The graph takes the height the rest leaves, never under
+  `--graph-min` (104 px), so the whole band editor is in view without scrolling: a control under
+  the fold is a control people don't find. Only when the graph is down to its least height does
+  the part under it scroll. The header, the graph and the DeviceBar hold still.
+- A graph under 200 px tall fits its dB range to the EQ (from ±6 dB, with 1 dB of room) instead of
+  the device's whole range, so a short graph still shows a change of 1 dB. A taller one keeps the
+  steady range.
 - **Desktop (`wide:`):** a 320 px Sidebar (app name, device card, Tabs "EQ profiles | Device
   settings", Settings at the foot) and a main area with a header row (profile name, status line,
   undo, redo, ⋮), then the graph over the BandEditor (at least 480 px, grows) beside the BandTable
@@ -139,6 +150,9 @@ from it; there is no tab bar and no rail.
   `focus-visible:ring-2 ring-accent` on every control, Input included (inset on rows and the
   wheel), disabled `opacity-50 cursor-not-allowed`, busy `aria-busy="true"`.
 - Text selection is off outside inputs.
+- Scrollbars: a mouse gets a thin one in the theme's ink; a finger keeps the platform's overlay
+  one. A row that scrolls sideways (the band strip, chips) shows none (`scrollbar-none`): its
+  items run under the edge, faded, which says there are more.
 
 ## Icons
 
@@ -160,9 +174,9 @@ one before writing markup.
 | One of many, or long names | `Select`: your trigger, a `SelectMenu` under a mouse, an `OptionList` in a `Sheet` under touch; names wrap, never truncate | a truncated row |
 | A device setting | `ControlRows`: switch, segments or select inline; stacked with a full-width select when a value is long (`choiceShape` decides) | |
 | On/off | `Switch` in a `ListRow` with `for` | |
-| A band value (gain, frequency, Q) | `ValueWheel`: a flat ruler tape, `size="wheel"` (132 px) on a phone, `size="tape"` (56 px) under a number box on desktop | a short slider |
+| A band value (gain, frequency, Q) | `ValueWheel`: a flat ruler tape, `size="wheel"` (88 to 132 px) on a phone, `size="tape"` (56 px) under a number box on desktop | a short slider |
 | A coarse number | `Slider` | |
-| The selected band | `BandEditor`, docked: readout, wheel and Gain / Frequency / Q modes (phone); three fields (desktop) | a sheet over the graph |
+| The selected band | `BandEditor`, docked. Phone: Gain / Frequency / Q as tabs that each show their value, over one wheel; the picked tab is the readout, and a second tap opens it as a number box. The filter type is a select that shows the type's code (LSC), with the names in its list. Desktop: three fields | a sheet over the graph; a selector under the wheel, where it scrolls out of view; a separate readout |
 | Picking a band | `BandStrip` (phone), `BandTable` (desktop, scrolls inside its card) | |
 | Switching EQ profile | `ProfileSwitcher` in the phone header; the same `ProfileLists` (the device's, then the app's) in the `Sidebar` | a separate tab |
 | Text | `Input` | |
@@ -185,6 +199,8 @@ large device (5 bands and 32), text at 4.5:1 in each theme, and `npm run check`,
 
 ## Still open
 
+- The 4.7-inch player's screen (Fiio JM21) is taken as 375 × 667 CSS px with a 48 px navigation
+  bar; that wants checking on the device.
 - The value wheel's drag and coast have to be tuned on a real phone; they were set in a desktop
   browser.
 - The app says "preset" for an EQ saved in the app or on the device, and "EQ profiles" only in

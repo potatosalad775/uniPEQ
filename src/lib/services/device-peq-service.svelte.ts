@@ -327,6 +327,7 @@ class DevicePeqService {
 				(!!caps?.canWrite && !builtIn && !store.writeTarget) ||
 				(!!caps?.canRead && !store.readTarget),
 			inSync: store.inSync,
+			consentPending: this.needsConsent,
 			eqOff: store.selection === 'off',
 			eqOffBy: store.eqOffBy[0] ? controlLabel(store.eqOffBy[0]) : null
 		});
@@ -1019,6 +1020,7 @@ class DevicePeqService {
 			if (slot === undefined) return;
 			devicePeqStore.target(slot);
 			if (!devicePeqStore.hasUnwritten) await this.read(true);
+			else this.#resumePending();
 			return;
 		}
 		// Another preset, or the EQ on or off, changes what plays as much as a write does.
@@ -1036,6 +1038,7 @@ class DevicePeqService {
 			return true;
 		});
 		if (switched && !devicePeqStore.hasUnwritten) await this.read(true);
+		else if (switched !== undefined) this.#resumePending();
 	}
 
 	// ── The device's own list of presets ──────────────────────────────────────
@@ -1153,6 +1156,7 @@ class DevicePeqService {
 			(e) => this.#presetFailed(e, conn)
 		);
 		if (retargeted && !devicePeqStore.hasUnwritten) await this.read(true);
+		else if (retargeted !== undefined) this.#resumePending();
 	}
 
 	// ── The device's EQs ──────────────────────────────────────────────────────
@@ -1384,10 +1388,24 @@ class DevicePeqService {
 		devicePeqStore.autoDueAt = null;
 	}
 
-	/** One write at a time; edits made during one are written next, as the list is by then. */
+	/**
+	 * After an operation that dropped the waiting auto-write because it could move the target. On
+	 * the same preset still (`inSync` is known), the edit is still to be written, and waits again.
+	 * Not after one that failed: the device may have moved without saying so.
+	 */
+	#resumePending(): void {
+		if (this.#timer !== undefined || !this.autoWriting || this.needsConsent) return;
+		if (devicePeqStore.inSync === false && !devicePeqStore.autoPaused) this.#schedule();
+	}
+
+	/**
+	 * One write at a time; edits made during one are written next, as the list is by then. The
+	 * countdown (`autoDueAt`) holds until the write starts, or until there turns out to be nothing
+	 * to write: cleared any earlier, the status line would say "changed" between "shortly" and
+	 * "Writing…" while the write is planned.
+	 */
 	async #flush(): Promise<void> {
 		this.#timer = undefined;
-		devicePeqStore.autoDueAt = null;
 		if (this.#running) {
 			this.#again = true;
 			return;
@@ -1414,10 +1432,15 @@ class DevicePeqService {
 					devicePeqStore.autoPaused = true;
 					continue;
 				}
+				// The write's operation takes over the status line in the same step. An edit made while
+				// this was planned has started a countdown of its own, which stays.
+				if (this.#timer === undefined) devicePeqStore.autoDueAt = null;
 				if (!(await this.write(plan, true))) return;
 			} while (this.#again);
 		} finally {
 			this.#running = false;
+			// Unless an edit made meanwhile started a new countdown.
+			if (this.#timer === undefined) devicePeqStore.autoDueAt = null;
 		}
 	}
 }

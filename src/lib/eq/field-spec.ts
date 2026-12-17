@@ -1,6 +1,6 @@
 /**
  * One number the docked editor edits (a band's frequency, gain or Q, the preamp's level), as its
- * two layouts take it: the phone's readout, wheel and mode buttons (`FieldModes`) and the desktop's
+ * two layouts take it: the phone's tabs and wheel (`FieldModes`) and the desktop's
  * field with a number box and a tape (`BandField`).
  */
 import type { Domain } from '@potatosalad775/eqcaps-core';
@@ -10,6 +10,8 @@ import type { WheelScale } from './wheel-scale';
 
 export interface FieldSpec {
 	field: BandField;
+	/** Whose number it is (a band, on a channel): another gets a new wheel, so no coast reaches it. */
+	target: string;
 	label: string;
 	unit: string;
 	value: number;

@@ -416,6 +416,17 @@ describe('DeviceCard with a device that edits its presets', () => {
 		await expect.element(row('New preset')).toBeEnabled();
 	});
 
+	it('stays closed when a device unplugged with it open comes back', async () => {
+		listing();
+		renderPanel();
+		await openSheet();
+		devicePeqStore.setDisconnected();
+		await expect.element(sheet()).not.toBeInTheDocument();
+		listing();
+		await expect.element(profile('Bass')).toBeVisible();
+		await expect.element(sheet()).not.toBeInTheDocument();
+	});
+
 	it('plays the preset picked and closes', async () => {
 		const { setEnabled } = listing();
 		renderPanel();

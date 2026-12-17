@@ -41,6 +41,8 @@ export interface SyncInput extends PanelStatusInput {
 	canRead: boolean;
 	/** The list holds changes the device never got, from before a disconnect or a preset change. */
 	unwritten: boolean;
+	/** Writes wait for the volume warning to be answered: auto-write counts nothing down. */
+	consentPending?: boolean;
 }
 
 /** What the bar says while an operation runs: every operation has its line. */
@@ -74,6 +76,22 @@ export function syncStatus(s: SyncInput): SyncStatus | null {
 	if (s.autoDueAt !== null && !failed) {
 		return { tone: 'pending', text: m.sync_pending(), dueAt: s.autoDueAt };
 	}
+	// Auto-write sends whatever differs. Between an edit and its countdown (the countdown starts
+	// in an effect, a frame after the edit shows) and while a write is planned, that is still
+	// "shortly", not "changed": said for one frame, the line would flash at each step of a drag.
+	// A notice that stops the write (paused, built in, out of reach, the EQ off, clipping, the
+	// volume warning) still comes first.
+	const writes =
+		s.autoWriting &&
+		s.inSync === false &&
+		!failed &&
+		!s.autoPaused &&
+		!s.autoClipRisk &&
+		!s.builtIn &&
+		!s.unreachable &&
+		!s.eqOffBy &&
+		!s.consentPending;
+	if (writes) return { tone: 'pending', text: m.sync_pending() };
 	const status = panelStatus(s);
 	const out: SyncStatus = status ?? { tone: 'muted', text: '' };
 	if (status?.action === 'review') return { ...out, actions: ['review'] };

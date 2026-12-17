@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { tick } from 'svelte';
 import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
 import { fakeConnection } from '#lib/device-peq/__fixtures__/connection.js';
@@ -7,6 +8,32 @@ import { devicePeqStore } from '#lib/stores/device-peq-store.svelte.js';
 import { editorTarget } from '#lib/stores/editor-target.svelte.js';
 import { eqStore } from '#lib/stores/eq-store.svelte.js';
 import BandEditor from './BandEditor.svelte';
+
+/** A finger (or a mouse) on the wheel `name`, as the browser reports it: `x` from where it went down. */
+function finger(name: string, pointerId = 1) {
+	const wheel = page.getByRole('slider', { name }).element() as HTMLElement;
+	// A synthetic pointer can't be captured.
+	wheel.setPointerCapture = () => {};
+	const { left, width, top } = wheel.getBoundingClientRect();
+	const send = (type: string) => async (x: number) => {
+		wheel.dispatchEvent(
+			new PointerEvent(type, {
+				bubbles: true,
+				pointerId,
+				button: 0,
+				clientX: left + width / 2 + x,
+				clientY: top + 5
+			})
+		);
+		// The browser runs microtasks between two events; a script's own dispatch doesn't.
+		await tick();
+	};
+	return { down: send('pointerdown'), move: send('pointermove'), up: send('pointerup') };
+}
+
+const frames = async (n: number) => {
+	for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r));
+};
 
 describe('BandEditor', () => {
 	beforeEach(() => {
@@ -43,6 +70,24 @@ describe('BandEditor', () => {
 		await userEvent.keyboard('{ArrowRight}');
 		expect(eqStore.filters[0].freq).toBeGreaterThan(1000);
 		await expect.element(page.getByRole('slider', { name: 'Gain' })).not.toBeInTheDocument();
+	});
+
+	it('opens the picked tab as a number box on a second tap, to type a value', async () => {
+		render(BandEditor, { index: 0, layout: 'phone' });
+		await expect.element(page.getByRole('spinbutton')).not.toBeInTheDocument();
+		await page.getByRole('radio', { name: /Gain/ }).click();
+		const box = page.getByRole('spinbutton', { name: 'Gain' });
+		await expect.element(box).toHaveFocus();
+		await box.fill('40');
+		await userEvent.keyboard('{Enter}');
+		expect(eqStore.filters[0].gain).toBe(12);
+		await expect.element(box).not.toBeInTheDocument();
+		await expect.element(page.getByRole('radio', { name: 'Gain 12 dB' })).toBeChecked();
+	});
+
+	it("shows the type's code on a phone's select, and each name with its code in the list", async () => {
+		render(BandEditor, { index: 0, layout: 'phone' });
+		await expect.element(page.getByRole('button', { name: 'Type: Peak' })).toHaveTextContent('PK');
 	});
 
 	it('goes to the next and the previous band', async () => {
@@ -184,6 +229,119 @@ describe('BandEditor', () => {
 		await expect
 			.element(page.getByRole('menuitem', { name: /Remove band/ }))
 			.not.toBeInTheDocument();
+	});
+
+	it('is one undo step for a whole drag, however slowly it starts', async () => {
+		render(BandEditor, { index: 0, layout: 'phone' });
+		await expect.element(page.getByRole('slider', { name: 'Gain' })).toBeVisible();
+		eqStore.history.clear();
+		const { down, move, up } = finger('Gain');
+		await down(0);
+		// Past the slop, but under half a tick: nothing to send yet.
+		for (let x = 1; x <= 24; x++) await move(-x);
+		await frames(6);
+		await up(-24);
+		expect(eqStore.filters[0].gain).toBeCloseTo(3.3);
+		expect(eqStore.canUndo).toBe(true);
+		eqStore.undo();
+		expect(eqStore.filters[0].gain).toBe(3);
+		expect(eqStore.canUndo).toBe(false);
+	});
+
+	it("records a drag whose first moves the device's grid rounds away", async () => {
+		eqStore.replace([{ type: 'PK', freq: 30, q: 1, gain: 3 }], 0);
+		render(BandEditor, { index: 0 });
+		await expect.element(page.getByRole('slider', { name: 'Frequency' })).toBeVisible();
+		eqStore.history.clear();
+		const { down, move, up } = finger('Frequency');
+		await down(0);
+		for (let x = 1; x <= 24; x++) await move(-x);
+		await up(-24);
+		expect(eqStore.filters[0].freq).toBeGreaterThan(31);
+		eqStore.undo();
+		expect(eqStore.filters[0].freq).toBe(30);
+		expect(eqStore.canUndo).toBe(false);
+	});
+
+	it('follows the finger that started a drag, not a second one', async () => {
+		render(BandEditor, { index: 0, layout: 'phone' });
+		await expect.element(page.getByRole('slider', { name: 'Gain' })).toBeVisible();
+		const first = finger('Gain');
+		const second = finger('Gain', 2);
+		await first.down(0);
+		await first.move(-16);
+		expect(eqStore.filters[0].gain).toBeCloseTo(3.2);
+		await second.down(150);
+		await second.move(140);
+		await first.move(-24);
+		expect(eqStore.filters[0].gain).toBeCloseTo(3.3);
+		await second.up(140);
+		await first.move(-32);
+		expect(eqStore.filters[0].gain).toBeCloseTo(3.4);
+		await first.up(-32);
+	});
+
+	describe('a flick still coasting', () => {
+		/** Flicks the gain of the band on screen, and leaves it coasting. */
+		async function flick() {
+			await expect.element(page.getByRole('slider', { name: 'Gain' })).toBeVisible();
+			const now = vi.spyOn(Event.prototype, 'timeStamp', 'get');
+			const { down, move, up } = finger('Gain');
+			await down(0);
+			for (let i = 1; i <= 5; i++) {
+				now.mockReturnValue(i * 10);
+				await move(-i * 20);
+			}
+			await up(-100);
+			now.mockRestore();
+			const before = eqStore.filters[0].gain;
+			await frames(2);
+			expect(eqStore.filters[0].gain).toBeGreaterThan(before);
+		}
+
+		beforeEach(() => {
+			eqStore.replace(
+				[
+					{ type: 'PK', freq: 100, q: 1, gain: -8 },
+					{ type: 'PK', freq: 1000, q: 1, gain: 1 }
+				],
+				0
+			);
+		});
+
+		it("leaves the field picked next alone, on a phone's one wheel", async () => {
+			render(BandEditor, { index: 0, layout: 'phone' });
+			await flick();
+			await page.getByRole('radio', { name: /Frequency/ }).click();
+			await frames(20);
+			expect(eqStore.filters[0].freq).toBe(100);
+		});
+
+		it.each(['phone', 'wide'] as const)(
+			'leaves the band picked next alone (%s)',
+			async (layout) => {
+				const { rerender } = await render(BandEditor, { index: 0, layout });
+				await flick();
+				await rerender({ index: 1, layout });
+				await frames(20);
+				expect(eqStore.filters[1].gain).toBe(1);
+			}
+		);
+	});
+
+	it.each(['phone', 'wide'] as const)('holds the wheel while read-only (%s)', async (layout) => {
+		devicePeqStore.setDisconnected();
+		render(BandEditor, { index: 0, layout });
+		const wheel = page.getByRole('slider', { name: 'Gain' });
+		await expect.element(wheel).toHaveAttribute('aria-disabled', 'true');
+		const { down, move, up } = finger('Gain');
+		await down(0);
+		await move(-40);
+		await up(-40);
+		wheel
+			.element()
+			.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+		expect(eqStore.filters[0].gain).toBe(3);
 	});
 
 	it('hides gain for a type that has none', async () => {

@@ -14,7 +14,7 @@ import {
 	sameFilters,
 	UNCONSTRAINED
 } from '#lib/eq/eq-constraint.js';
-import { preampOf } from '#lib/eq/eq-preamp.js';
+import { derivePreamp, preampOf } from '#lib/eq/eq-preamp.js';
 import type { ChannelEq } from '#lib/eq/model.js';
 import { headroomPreamp, preampControl } from '#lib/eq/preamp-control.js';
 import { devicePeqStore } from './device-peq-store.svelte';
@@ -61,6 +61,15 @@ class EqConstraintStore {
 	preampValue = $derived(
 		eqStore.autoPreamp ? headroomPreamp(eqStore.preamp, this.preamp) : eqStore.preamp
 	);
+	/**
+	 * The preamp the bands need (dB, 0 or less) where the one set by hand leaves them less room, so
+	 * the EQ may clip; null where it doesn't.
+	 */
+	preampClips = $derived.by(() => {
+		if (this.preamp.kind !== 'slider' || eqStore.autoPreamp) return null;
+		const needed = derivePreamp(eqStore.filters);
+		return eqStore.preamp > needed + 0.05 ? needed : null;
+	});
 	/** `preampValue` for a channel, on screen or not: what a write sends for it. */
 	preampValueOf(channel: ChannelEq): number {
 		const db = preampOf(channel);

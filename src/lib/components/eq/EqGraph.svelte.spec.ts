@@ -42,6 +42,9 @@ function pointer(type: string, target: Element, x: number, y: number) {
 
 describe('EqGraph', () => {
 	beforeEach(() => {
+		// The graph fills its container down to `--graph-min` (layout.css); alone on a page that is
+		// its height. 12rem is a tall plot, with the device's whole range.
+		document.documentElement.style.setProperty('--graph-min', '12rem');
 		// Editing needs a connected device; this one takes anything.
 		devicePeqStore.setConnected(fakeConnection(UNCONSTRAINED), null);
 		eqStore.reset();

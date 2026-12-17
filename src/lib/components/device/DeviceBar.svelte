@@ -8,6 +8,7 @@
 	Write) belongs on the Device screen. The device's name truncates here only.
 -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { ChevronRight } from '@lucide/svelte';
 	import { fade } from 'svelte/transition';
 	import { goto } from '$app/navigation';
@@ -72,11 +73,18 @@
 	}
 
 	// A connect that needs a pick (several devices or profiles), found nothing to drive, or failed
-	// before there is a device to say so about: the Device screen shows it.
+	// before there is a device to say so about: the Device screen shows it. Once, as it happens: the
+	// outcome stands until the next attempt, and coming back to the EQ with it must not reopen it.
+	const asks = $derived(
+		!devicePeqStore.connection &&
+			(!!devicePeqService.choice ||
+				!!devicePeqService.notFound ||
+				(devicePeqStore.statusIsError && devicePeqService.sync === null))
+	);
+	let asked = untrack(() => asks);
 	$effect(() => {
-		if (devicePeqStore.connection) return;
-		const error = devicePeqStore.statusIsError && devicePeqService.sync === null;
-		if (devicePeqService.choice || devicePeqService.notFound || error) void openDevice();
+		if (asks && !asked) void openDevice();
+		asked = asks;
 	});
 </script>
 

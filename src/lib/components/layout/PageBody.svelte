@@ -1,7 +1,16 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	let { class: className = '', children }: { class?: string; children: Snippet } = $props();
+	let {
+		fit = false,
+		class: className = '',
+		children
+	}: {
+		/** As tall as its content, and scrolling only once that no longer fits; else it fills. */
+		fit?: boolean;
+		class?: string;
+		children: Snippet;
+	} = $props();
 
 	let el: HTMLDivElement;
 	/** One gutter's width: a classic scrollbar's (Chrome's `thin` is 11 px), 0 for an overlay one. */
@@ -25,10 +34,14 @@
 	the content sits 16 px in on both sides, in line with the header, scrolling or not.
 	`overscroll-y-contain` (as on every scroller) keeps a pull that starts at an end on this box, so
 	Android WebView stretches it; with `auto` the gesture passes on to the root, which can't move.
+	`fit`: the area is only as tall as what is in it, so a neighbour that grows (the phone's graph)
+	gets the rest of the screen, and it scrolls once the neighbour is down to its least height.
 -->
 <div
 	bind:this={el}
-	class="min-h-0 flex-1 scrollbar-gutter-both overflow-y-auto overscroll-y-contain"
+	class="min-h-0 {fit
+		? 'shrink'
+		: 'flex-1'} scrollbar-gutter-both overflow-y-auto overscroll-y-contain"
 	style:--gutter="{gutter}px"
 >
 	<div class="px-[max(0px,calc(--spacing(4)-var(--gutter)))] {className}">

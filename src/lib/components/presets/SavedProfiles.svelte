@@ -4,7 +4,8 @@
 	stays marked until the EQ is edited) and its ⋮ renames and tags it, duplicates it, exports it
 	as a file, or deletes it, which asks first. With a device connected, each says how it fits the
 	device (eqcaps' `fit`). Search shows once the list is long. "Save current" and "Import file"
-	end the list. Results go to the toast, as every transient result does.
+	end the list. Results go to the toast, as every transient result does; a sheet this is in covers
+	it, so a failure closes the sheet.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
@@ -33,7 +34,10 @@
 
 	let {
 		onPick
-	}: { /** A profile was loaded: the sheet this is in closes. */ onPick?: () => void } = $props();
+	}: {
+		/** A profile was loaded, or something failed: the sheet this is in closes. */
+		onPick?: () => void;
+	} = $props();
 
 	/** Past this many, the list gets a search box. */
 	const SEARCH_FROM = 8;
@@ -76,6 +80,7 @@
 		} catch (e) {
 			logger.error(`preset ${op} failed:`, e instanceof Error ? e.message : String(e));
 			noticeStore.say(describePresetError(e), true);
+			onPick?.();
 		}
 	}
 
@@ -264,7 +269,7 @@
 	</div>
 </section>
 
-<SavePresetDialog bind:open={saveOpen} />
+<SavePresetDialog bind:open={saveOpen} onFail={onPick} />
 <EditPresetDialog entry={editing} onSave={saveEdit} onClose={() => (editing = null)} />
 
 <ModalDialog

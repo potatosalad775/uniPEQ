@@ -3,9 +3,10 @@
 	The preamp first ("Pre" and its level, where the device takes one), then a chip per band (its
 	number over its gain), then "All", which stays put at the end with the count and opens every
 	band as a list (`BandList`), where bands are added. The selected chip is the graph's selected
-	node: picking either moves both, and the strip scrolls to keep it in view. A band at its flat
+	node: picking either moves both, and the strip scrolls to keep it in view. The strip shows no
+	scrollbar; the chips fade out where they run under "All", which is what says there are more. A band at its flat
 	default shows its gain quietly, so the ones in use stand out; one the device won't take as it
-	is carries a warning dot.
+	is carries a warning dot, as does a preamp that leaves the bands too little room.
 -->
 <script lang="ts">
 	import { usesGain } from '@potatosalad775/eqcaps-core';
@@ -20,6 +21,7 @@
 
 	const target = $derived(editorTarget.current);
 	const hasPreamp = $derived(eqConstraintStore.preamp.kind === 'slider');
+	const clips = $derived(eqConstraintStore.preampClips);
 
 	let allOpen = $state(false);
 	let strip: HTMLDivElement;
@@ -33,7 +35,7 @@
 	});
 
 	const chip =
-		'relative flex h-14 w-(--band-strip-item) shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none';
+		'relative flex h-(--band-strip-height) w-(--band-strip-item) shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none';
 	const rest = 'bg-base-100 hover:bg-base-content/5 active:bg-base-content/10';
 	const picked = 'bg-primary text-primary-content';
 </script>
@@ -43,7 +45,7 @@
 		bind:this={strip}
 		role="group"
 		aria-label={m.bands_label()}
-		class="-ml-4 flex min-w-0 flex-1 scrollbar-none gap-1.5 overflow-x-auto overscroll-x-contain py-0.5 pr-0.5 pl-4"
+		class="-ml-4 flex min-w-0 flex-1 scroll-pr-4 scrollbar-none gap-1.5 overflow-x-auto overscroll-x-contain mask-r-from-[calc(100%-1rem)] py-0.5 pr-4 pl-4"
 	>
 		{#if hasPreamp}
 			{@const on = target === 'preamp'}
@@ -58,6 +60,12 @@
 				<span class="text-[11px] tabular-nums {on ? '' : 'text-base-content/70'}">
 					{formatSigned(eqConstraintStore.preampValue)}
 				</span>
+				{#if clips !== null}
+					<span
+						class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-warning"
+						title={m.eq_preamp_clips({ needed: clips })}
+					></span>
+				{/if}
 			</button>
 		{/if}
 		{#each eqStore.filters as filter, i (i)}

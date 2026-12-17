@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import DeviceBar from '#lib/components/device/DeviceBar.svelte';
-	import ReviewDialog from '#lib/components/device/ReviewDialog.svelte';
 	import BandStrip from '#lib/components/eq/BandStrip.svelte';
 	import BandTable from '#lib/components/eq/BandTable.svelte';
 	import ChannelControl from '#lib/components/eq/ChannelControl.svelte';
@@ -46,8 +45,10 @@
 <!--
 	The EQ, the app's one working screen.
 	Phone, top to bottom: the header (the profile switcher, undo, redo, ⋮), the graph edge to edge,
-	the band strip, the band editor docked on the page, and the device bar. Only the header, the
-	graph and the device bar hold still; the rest scrolls.
+	the band strip, the band editor docked on the page, and the device bar. The graph takes the
+	height the rest leaves, so the whole editor is in view without scrolling; only when the graph
+	is down to its least height does the part under it scroll, between the graph and the device
+	bar, which hold still with the header.
 	Wide: the header (the profile's name, the status line, undo, redo, ⋮), then the graph over the
 	docked editor beside the band table. The two columns wrap on their own minimum widths, not on a
 	breakpoint: a narrow window drops the table under the editor, a large one stretches both, and
@@ -60,13 +61,13 @@
 	<EqHeader />
 	{#if !hasDevice}
 		<div
-			class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain wide:mx-4 wide:mb-4 wide:rounded-xl wide:bg-base-100"
+			class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain wide:mx-4 wide:mb-[calc(1rem+var(--inset-bottom))] wide:rounded-xl wide:bg-base-100"
 		>
 			<EqEmptyState onConnect={wide.current || !canConnectUsb ? undefined : connect} />
 		</div>
 	{:else if wide.current}
 		<div
-			class="flex min-h-0 flex-1 flex-wrap content-start gap-4 overflow-y-auto overscroll-y-contain px-4 pb-4"
+			class="flex min-h-0 flex-1 flex-wrap content-start gap-4 overflow-y-auto overscroll-y-contain px-4 pb-[calc(1rem+var(--inset-bottom))]"
 		>
 			<div class="flex min-h-full min-w-0 grow-2 basis-(--editor-column-min) flex-col gap-4">
 				<div class="min-h-56 flex-1 overflow-hidden rounded-xl">
@@ -89,10 +90,10 @@
 			</div>
 		</div>
 	{:else}
-		<div class="h-[30dvh] min-h-44 shrink-0 border-b border-base-content/10">
+		<div class="min-h-(--graph-min) flex-1 basis-0 border-b border-base-content/10">
 			<EqGraph />
 		</div>
-		<PageBody class="flex flex-col gap-3 py-3">
+		<PageBody fit class="flex flex-col gap-(--eq-gap) py-(--eq-gap)">
 			<EqNotes />
 			{#if scoped}
 				<div class="divide-y divide-base-content/10 rounded-xl bg-base-100">
@@ -115,5 +116,3 @@
 		<DeviceBar />
 	{/if}
 </div>
-
-<ReviewDialog />

@@ -233,6 +233,7 @@
 	"eq_domain_values": "{count} values",
 	"eq_field_allowed": "Allowed: {allowed}",
 	"eq_field_locked": "Fixed by the device",
+	"eq_field_type_value": "Tap again to type a value",
 	"eq_field_violation": "The device won't take this. Allowed: {allowed}",
 	"eq_fit": "Fit",
 	"eq_fit_title": "Fit the bands to the device's limits",

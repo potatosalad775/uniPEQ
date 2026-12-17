@@ -9,7 +9,6 @@
 	import { TriangleAlert } from '@lucide/svelte';
 	import { project } from '@potatosalad775/eqcaps-core';
 	import Switch from '#lib/components/atoms/Switch.svelte';
-	import { derivePreamp } from '#lib/eq/eq-preamp.js';
 	import type { FieldSpec } from '#lib/eq/field-spec.js';
 	import * as m from '#lib/paraglide/messages.js';
 	import { eqConstraintStore } from '#lib/stores/eq-constraint-store.svelte.js';
@@ -20,8 +19,7 @@
 	let { layout = 'wide' }: { layout?: 'phone' | 'wide' } = $props();
 
 	const control = $derived(eqConstraintStore.preamp);
-	const needed = $derived(derivePreamp(eqStore.filters));
-	const clips = $derived(control.kind === 'slider' && eqStore.preamp > needed + 0.05);
+	const clips = $derived(eqConstraintStore.preampClips);
 	const shown = $derived(Math.round(eqConstraintStore.preampValue * 10) / 10 || 0);
 	const id = $props.id();
 
@@ -37,6 +35,7 @@
 		return [
 			{
 				field: 'gain',
+				target: eqStore.editing,
 				label: m.eq_preamp(),
 				unit: 'dB',
 				value: shown,
@@ -85,10 +84,10 @@
 		{#if control.unknown}
 			<p class="text-xs text-base-content/70">{m.eq_preamp_unknown()}</p>
 		{/if}
-		{#if clips}
+		{#if clips !== null}
 			<p class="flex items-start gap-1.5 text-xs text-warning" role="status">
 				<TriangleAlert class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-				{m.eq_preamp_clips({ needed })}
+				{m.eq_preamp_clips({ needed: clips })}
 			</p>
 		{/if}
 	</fieldset>

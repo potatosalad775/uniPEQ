@@ -10,8 +10,9 @@
 -->
 <script lang="ts" module>
 	/**
-	 * What made a change: the first move of a drag (the caller records one undo step), the rest
-	 * of that drag and its coast, or a key.
+	 * What made a change: the start of a drag (the caller records one undo step; sent until `value`
+	 * takes one, as the caller may round the first away), the rest of that drag and its coast, or a
+	 * key.
 	 */
 	export type WheelChange = 'start' | 'move' | 'key';
 </script>
@@ -43,7 +44,7 @@
 		scale?: 'linear' | 'log';
 		/** A value list in place of a range: one tick each. */
 		values?: readonly number[];
-		/** `wheel`: 132 px, on a phone. `tape`: 56 px, under a number box. */
+		/** `wheel`: 88 to 132 px with the screen's height, on a phone. `tape`: 56 px, under a number box. */
 		size?: 'wheel' | 'tape';
 		/** A tick's label. */
 		format?: (value: number) => string;
@@ -114,13 +115,19 @@
 	});
 
 	let sent: number | null = null;
-	function send(next: number, change: WheelChange) {
+	/** The value this drag found, and whether a change has moved it: the undo step is recorded then. */
+	let origin = 0;
+	let started = false;
+	function send(next: number) {
 		if (next === sent || (sent === null && next === value)) return;
+		if (sent === null) origin = value;
+		else started ||= value !== origin;
 		sent = next;
-		onChange(next, change);
+		onChange(next, started ? 'move' : 'start');
 	}
 
-	let drag: { x: number; from: number; moved: boolean } | null = null;
+	/** `id`: the finger that drags; any other on the tape is ignored. */
+	let drag: { id: number; x: number; from: number; moved: boolean } | null = null;
 	/** The last few pointer samples, for the release speed. */
 	let trail: { t: number; p: number }[] = [];
 	let frame = 0;
@@ -130,30 +137,31 @@
 		frame = 0;
 		held = null;
 		sent = null;
+		started = false;
 	}
 
 	function onpointerdown(e: PointerEvent & { currentTarget: HTMLElement }) {
-		if (disabled || e.button !== 0) return;
+		if (disabled || drag || e.button !== 0) return;
 		cancelAnimationFrame(frame);
 		e.currentTarget.setPointerCapture(e.pointerId);
-		drag = { x: e.clientX, from: position, moved: held !== null };
+		drag = { id: e.pointerId, x: e.clientX, from: position, moved: held !== null };
 		trail = [];
 	}
 
 	function onpointermove(e: PointerEvent) {
-		if (!drag) return;
+		if (drag?.id !== e.pointerId) return;
 		const dx = e.clientX - drag.x;
 		if (!drag.moved && Math.abs(dx) < SLOP) return;
 		const next = Math.min(Math.max(drag.from - dx / TICK, 0), count);
 		held = next;
-		send(valueAt(next), drag.moved ? 'move' : 'start');
+		send(valueAt(next));
 		drag.moved = true;
 		trail.push({ t: e.timeStamp, p: next });
 		if (trail.length > 5) trail.shift();
 	}
 
 	function onpointerup(e: PointerEvent) {
-		if (!drag) return;
+		if (drag?.id !== e.pointerId) return;
 		const moved = drag.moved;
 		drag = null;
 		if (!moved || held === null) return stop();
@@ -170,7 +178,7 @@
 			const next = Math.min(Math.max((held ?? 0) + speed * dt, 0), count);
 			speed *= Math.exp(-dt / COAST_MS);
 			held = next;
-			send(valueAt(next), 'move');
+			send(valueAt(next));
 			if (Math.abs(speed) < COAST_STOP || next <= 0 || next >= count) return stop();
 			frame = requestAnimationFrame(coast);
 		};
