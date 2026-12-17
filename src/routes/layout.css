@@ -254,10 +254,14 @@ textarea,
 	border-radius: 3px;
 }
 
-* {
-	scrollbar-width: thin;
-	scrollbar-color: color-mix(in oklch, var(--color-base-content) 20%, transparent)
-		color-mix(in oklch, var(--color-base-content) 5%, transparent);
+/* In the base layer, so a utility (`scrollbar-none` on the band strip and the chips) can still
+   turn it off: an unlayered rule would win over every utility. */
+@layer base {
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: color-mix(in oklch, var(--color-base-content) 20%, transparent)
+			color-mix(in oklch, var(--color-base-content) 5%, transparent);
+	}
 }
 
 /* ─── Theme toggle transition ────────────────────────────────────────────── */

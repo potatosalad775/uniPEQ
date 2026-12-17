@@ -3,7 +3,8 @@
 	The preamp first ("Pre" and its level, where the device takes one), then a chip per band (its
 	number over its gain), then "All", which stays put at the end with the count and opens every
 	band as a list (`BandList`), where bands are added. The selected chip is the graph's selected
-	node: picking either moves both, and the strip scrolls to keep it in view. A band at its flat
+	node: picking either moves both, and the strip scrolls to keep it in view. The strip shows no
+	scrollbar; the chips fade out where they run under "All", which is what says there are more. A band at its flat
 	default shows its gain quietly, so the ones in use stand out; one the device won't take as it
 	is carries a warning dot.
 -->
@@ -43,7 +44,7 @@
 		bind:this={strip}
 		role="group"
 		aria-label={m.bands_label()}
-		class="-ml-4 flex min-w-0 flex-1 scrollbar-none gap-1.5 overflow-x-auto overscroll-x-contain py-0.5 pr-0.5 pl-4"
+		class="-ml-4 flex min-w-0 flex-1 scroll-pr-4 scrollbar-none gap-1.5 overflow-x-auto overscroll-x-contain mask-r-from-[calc(100%-1rem)] py-0.5 pr-4 pl-4"
 	>
 		{#if hasPreamp}
 			{@const on = target === 'preamp'}
