@@ -45,13 +45,25 @@ export function dbAt(y: number, p: Plot): number {
 	return p.db - t * 2 * p.db;
 }
 
+/** A plot shorter than this, px, is `tight`: `dbRange` fits it to the EQ, not to the device. */
+export const TIGHT_BELOW = 200;
+
 /**
  * The dB range to show: the profile's widest gain range (at least ±12 dB, so a ±3 dB device still
  * has room to see a curve), widened to whatever the band gains and the response's boosts reach, in
  * 6 dB steps. Not to the response's dips: a notch reads -100 dB at its centre, and the curve may
  * leave the plot there.
+ * `tight`, for a short plot, where ±12 dB leaves a few pixels to a dB: the range follows the EQ
+ * alone, from ±6 dB, with 1 dB of room so a band isn't drawn on the plot's edge, and never wider
+ * than it would be on a tall plot. The device's range doesn't widen it (the plot grows when a
+ * gain gets there), and a dip does, as far as ±12.
  */
-export function dbRange(profile: Profile, filters: EqFilter[], response: number[]): number {
+export function dbRange(
+	profile: Profile,
+	filters: EqFilter[],
+	response: number[],
+	tight = false
+): number {
 	let reach = 12;
 	if (profile.bandCount !== null) {
 		for (let i = 0; i < profile.bandCount; i++) {
@@ -59,9 +71,14 @@ export function dbRange(profile: Profile, filters: EqFilter[], response: number[
 			reach = Math.max(reach, Math.abs(min), Math.abs(max));
 		}
 	}
-	for (const f of filters) if (usesGain(f.type)) reach = Math.max(reach, Math.abs(f.gain));
-	for (const r of response) if (r > reach) reach = r;
-	return Math.min(36, Math.ceil(reach / 6) * 6);
+	let used = 5;
+	for (const f of filters) if (usesGain(f.type)) used = Math.max(used, Math.abs(f.gain));
+	for (const r of response) {
+		if (r > used) used = r;
+		else if (tight && -r > used) used = Math.min(-r, 11);
+	}
+	const full = Math.min(36, Math.ceil(Math.max(reach, used) / 6) * 6);
+	return tight ? Math.min(full, Math.ceil((used + 1) / 6) * 6) : full;
 }
 
 /** dB gridlines for a ±`db` range: every 3 dB up to ±12, every 6 above. */

@@ -46,8 +46,10 @@
 <!--
 	The EQ, the app's one working screen.
 	Phone, top to bottom: the header (the profile switcher, undo, redo, ⋮), the graph edge to edge,
-	the band strip, the band editor docked on the page, and the device bar. Only the header, the
-	graph and the device bar hold still; the rest scrolls.
+	the band strip, the band editor docked on the page, and the device bar. The graph takes the
+	height the rest leaves, so the whole editor is in view without scrolling; only when the graph
+	is down to its least height does the part under it scroll, between the graph and the device
+	bar, which hold still with the header.
 	Wide: the header (the profile's name, the status line, undo, redo, ⋮), then the graph over the
 	docked editor beside the band table. The two columns wrap on their own minimum widths, not on a
 	breakpoint: a narrow window drops the table under the editor, a large one stretches both, and
@@ -89,10 +91,10 @@
 			</div>
 		</div>
 	{:else}
-		<div class="h-[30dvh] min-h-44 shrink-0 border-b border-base-content/10">
+		<div class="min-h-(--graph-min) flex-1 basis-0 border-b border-base-content/10">
 			<EqGraph />
 		</div>
-		<PageBody class="flex flex-col gap-3 py-3">
+		<PageBody fit class="flex flex-col gap-(--eq-gap) py-(--eq-gap)">
 			<EqNotes />
 			{#if scoped}
 				<div class="divide-y divide-base-content/10 rounded-xl bg-base-100">

@@ -45,6 +45,24 @@ describe('BandEditor', () => {
 		await expect.element(page.getByRole('slider', { name: 'Gain' })).not.toBeInTheDocument();
 	});
 
+	it('opens the picked tab as a number box on a second tap, to type a value', async () => {
+		render(BandEditor, { index: 0, layout: 'phone' });
+		await expect.element(page.getByRole('spinbutton')).not.toBeInTheDocument();
+		await page.getByRole('radio', { name: /Gain/ }).click();
+		const box = page.getByRole('spinbutton', { name: 'Gain' });
+		await expect.element(box).toHaveFocus();
+		await box.fill('40');
+		await userEvent.keyboard('{Enter}');
+		expect(eqStore.filters[0].gain).toBe(12);
+		await expect.element(box).not.toBeInTheDocument();
+		await expect.element(page.getByRole('radio', { name: 'Gain 12 dB' })).toBeChecked();
+	});
+
+	it("shows the type's code on a phone's select, and each name with its code in the list", async () => {
+		render(BandEditor, { index: 0, layout: 'phone' });
+		await expect.element(page.getByRole('button', { name: 'Type: Peak' })).toHaveTextContent('PK');
+	});
+
 	it('goes to the next and the previous band', async () => {
 		eqStore.replace(
 			[

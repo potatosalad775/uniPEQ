@@ -29,6 +29,7 @@
 		PAD,
 		pathOf,
 		pinchQ,
+		TIGHT_BELOW,
 		wheelQ,
 		xOf,
 		yOf,
@@ -59,10 +60,12 @@
 	/** With the channels apart, the other one's response, drawn fainter to compare against. */
 	const other = $derived(eqStore.other);
 	const otherResponse = $derived(other ? combinedResponseDb(other.filters, FREQS) : null);
+	/** A short graph (a phone's, with the band editor under it) shows a range fitted to the EQ. */
+	const tight = $derived(height > 0 && height < TIGHT_BELOW);
 	const liveDb = $derived(
 		Math.max(
-			dbRange(profile, filters, response),
-			other && otherResponse ? dbRange(profile, other.filters, otherResponse) : 0
+			dbRange(profile, filters, response, tight),
+			other && otherResponse ? dbRange(profile, other.filters, otherResponse, tight) : 0
 		)
 	);
 	const plot: Plot = $derived({ width, height, db: heldDb ?? liveDb });
@@ -323,7 +326,7 @@
 
 <div
 	class="relative h-full overflow-hidden bg-base-100 wide:rounded-xl"
-	style:min-height="12rem"
+	style:min-height="var(--graph-min)"
 	bind:clientWidth={width}
 	bind:clientHeight={height}
 >

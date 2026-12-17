@@ -1,9 +1,10 @@
 <!--
-	The docked editor's numbers on a phone: one readout and one `ValueWheel`, and a mode button for
-	each field (Gain, Frequency, Q) that shows its own value, so all three numbers stay on screen and
-	the selected mode decides which one the wheel and the readout edit. The readout is a number box:
-	tap it to type an exact value. A field the filter type doesn't use keeps its button, off. A value
-	the device won't take turns the readout `error`, with what it takes said beneath.
+	The docked editor's numbers on a phone: a tab for each field (Gain, Frequency, Q) that shows its
+	own value, over one `ValueWheel`. The picked tab is the readout, larger than the others, and
+	decides which number the wheel turns, so the choice sits above the wheel where it can't scroll
+	out of view and all three numbers stay on screen. Tapping the picked tab again opens it as a
+	number box, to type an exact value. A field the filter type doesn't use keeps its tab, off. A
+	value the device won't take turns its tab `error`, with what the device takes said beneath.
 -->
 <script lang="ts">
 	import { domainBounds } from '@potatosalad775/eqcaps-core';
@@ -19,12 +20,12 @@
 		label
 	}: {
 		fields: FieldSpec[];
-		/** Accessible name for the mode buttons. */
+		/** Accessible name for the tabs. */
 		label: string;
 	} = $props();
 
 	const id = $props.id();
-	/** The mode picked; the editor stays on it from band to band. */
+	/** The tab picked; the editor stays on it from band to band. */
 	let mode = $state<BandField>('gain');
 	/** The field in use: the picked mode's, or the first the filter type uses. */
 	const spec = $derived(
@@ -36,59 +37,103 @@
 	const hint = $derived(domainHint(spec.domain, spec.unit, EDIT_STEP[spec.field]));
 	const fixed = $derived(!!spec.locked || !scale);
 
+	/** The picked tab is open as a number box. */
 	let editing = $state(false);
 
 	function commit(input: HTMLInputElement) {
 		const parsed = parseFloat(input.value);
-		if (Number.isFinite(parsed)) spec.onChange(parsed, true);
-		queueMicrotask(() => (input.value = shown));
+		if (Number.isFinite(parsed) && String(parsed) !== shown) spec.onChange(parsed, true);
 	}
+
+	/** Escape leaves the box as it was; Enter takes what was typed. */
+	function onkeydown(e: KeyboardEvent & { currentTarget: HTMLInputElement }) {
+		if (e.key === 'Escape') e.currentTarget.value = shown;
+		if (e.key === 'Escape' || e.key === 'Enter') e.currentTarget.blur();
+	}
+
+	const tab =
+		'flex h-(--field-tab-height) min-w-0 flex-col items-center justify-center rounded-xl px-1';
 </script>
 
-<div class="flex flex-col gap-3">
-	<div class="flex flex-col items-center">
-		<div class="flex items-baseline justify-center gap-1.5">
-			{#if fixed}
-				<span class="text-4xl leading-11 font-semibold tabular-nums" title={m.eq_field_locked()}>
-					{shown}
-				</span>
+<div class="flex flex-col gap-2">
+	<div role="radiogroup" aria-label={label} class="flex gap-1.5">
+		{#each fields as f (f.field)}
+			{@const on = f === spec}
+			{#if on && editing}
+				<div class="{tab} flex-[1.5] bg-base-200">
+					<label for="{id}-box" class="max-w-full truncate text-xs text-base-content/70">
+						{f.label}
+					</label>
+					<div class="flex max-w-full items-baseline justify-center gap-1">
+						<input
+							{@attach (input) => {
+								input.focus();
+								input.select();
+							}}
+							id="{id}-box"
+							type="number"
+							inputmode="decimal"
+							value={shown}
+							min={bounds.min}
+							max={bounds.max}
+							step="any"
+							aria-invalid={f.violation}
+							aria-describedby="{id}-hint"
+							onblur={(e) => {
+								commit(e.currentTarget);
+								editing = false;
+							}}
+							{onkeydown}
+							class="w-20 min-w-0 [appearance:textfield] rounded-md bg-transparent text-center text-2xl leading-8 font-semibold tabular-nums focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+						/>
+						{#if f.unit}
+							<span class="text-sm text-base-content/70">{f.unit}</span>
+						{/if}
+					</div>
+				</div>
 			{:else}
-				<input
-					type="number"
-					inputmode="decimal"
-					value={shown}
-					min={bounds.min}
-					max={bounds.max}
-					step="any"
-					disabled={spec.disabled}
-					aria-label={spec.label}
-					aria-invalid={spec.violation}
-					aria-describedby="{id}-hint"
-					onfocus={() => (editing = true)}
-					onblur={() => (editing = false)}
-					onchange={(e) => commit(e.currentTarget)}
-					onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-					class="w-40 [appearance:textfield] rounded-md bg-transparent text-right text-4xl leading-11 font-semibold tabular-nums focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none supports-[field-sizing:content]:field-sizing-content supports-[field-sizing:content]:w-auto supports-[field-sizing:content]:min-w-12 supports-[field-sizing:content]:px-1 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none
-						{spec.violation ? 'text-error' : ''}"
-				/>
+				<button
+					type="button"
+					role="radio"
+					aria-checked={on}
+					aria-describedby={on ? `${id}-hint` : undefined}
+					disabled={f.unused || f.disabled}
+					title={on ? (fixed ? m.eq_field_locked() : m.eq_field_type_value()) : undefined}
+					class="{tab} cursor-pointer focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50
+						{on
+						? `flex-[1.5] ${f.violation ? 'bg-error text-error-content' : 'bg-primary text-primary-content'}`
+						: 'flex-1 bg-base-200 hover:bg-base-content/10 active:bg-base-content/15'}"
+					onclick={() => {
+						if (!on) mode = f.field;
+						else if (!fixed) editing = true;
+					}}
+				>
+					<span class="max-w-full truncate text-xs {on ? '' : 'text-base-content/70'}">
+						{f.label}
+					</span>
+					<span
+						class="max-w-full truncate font-semibold tabular-nums
+							{on ? 'text-2xl leading-8' : 'text-base'}
+							{f.violation && !on ? 'text-error' : ''}"
+					>
+						{f.unused ? '—' : valueText(f)}
+					</span>
+				</button>
 			{/if}
-			{#if spec.unit}
-				<span class="text-base text-base-content/70">{spec.unit}</span>
-			{/if}
-		</div>
-		{#if !fixed}
-			<p
-				id="{id}-hint"
-				class="text-center text-xs {spec.violation
-					? 'text-error'
-					: 'text-base-content/70'} {spec.violation || editing ? '' : 'sr-only'}"
-			>
-				{spec.violation
-					? m.eq_field_violation({ allowed: hint })
-					: m.eq_field_allowed({ allowed: hint })}
-			</p>
-		{/if}
+		{/each}
 	</div>
+	{#if !fixed}
+		<p
+			id="{id}-hint"
+			class="text-center text-xs {spec.violation
+				? 'text-error'
+				: 'text-base-content/70'} {spec.violation || editing ? '' : 'sr-only'}"
+		>
+			{spec.violation
+				? m.eq_field_violation({ allowed: hint })
+				: m.eq_field_allowed({ allowed: hint })}
+		</p>
+	{/if}
 
 	{#if scale && !spec.locked}
 		<ValueWheel
@@ -109,28 +154,4 @@
 			{m.eq_field_locked()}
 		</p>
 	{/if}
-
-	<div role="radiogroup" aria-label={label} class="flex gap-2">
-		{#each fields as f (f.field)}
-			{@const on = f === spec}
-			<button
-				type="button"
-				role="radio"
-				aria-checked={on}
-				disabled={f.unused}
-				class="flex h-14 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center rounded-xl px-1 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50
-					{on
-					? 'bg-primary text-primary-content'
-					: 'bg-base-200 hover:bg-base-content/10 active:bg-base-content/15'}"
-				onclick={() => (mode = f.field)}
-			>
-				<span class="max-w-full truncate text-xs {on ? '' : 'text-base-content/70'}">
-					{f.label}
-				</span>
-				<span class="max-w-full truncate text-sm font-semibold tabular-nums">
-					{f.unused ? '—' : valueText(f)}
-				</span>
-			</button>
-		{/each}
-	</div>
 </div>

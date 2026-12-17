@@ -74,6 +74,20 @@ describe('dbRange', () => {
 		const p = graphicProfile('g', [{ freq: 100, q: 1 }], { min: -6, max: 6 });
 		expect(dbRange(p, [], [])).toBe(12);
 	});
+
+	it('fits a short plot to the EQ, from ±6 dB, whatever the device takes', () => {
+		const p = softwareProfile('s');
+		expect(dbRange(p, [], [], true)).toBe(6);
+		expect(dbRange(p, [band(-5)], [4.8], true)).toBe(6);
+		// A band past 5 dB would sit on the edge of ±6.
+		expect(dbRange(p, [band(5.5)], [], true)).toBe(12);
+		// Never wider than a tall plot's.
+		expect(dbRange(p, [band(11.5)], [], true)).toBe(12);
+		expect(dbRange(p, [band(14)], [], true)).toBe(18);
+		// A dip counts on a short plot, but a notch's doesn't run the range away.
+		expect(dbRange(p, [band(-3), band(-3)], [-7], true)).toBe(12);
+		expect(dbRange(p, [], [-90], true)).toBe(12);
+	});
 });
 
 describe('graph helpers', () => {

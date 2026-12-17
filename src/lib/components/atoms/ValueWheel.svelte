@@ -43,7 +43,7 @@
 		scale?: 'linear' | 'log';
 		/** A value list in place of a range: one tick each. */
 		values?: readonly number[];
-		/** `wheel`: 132 px, on a phone. `tape`: 56 px, under a number box. */
+		/** `wheel`: 88 to 132 px with the screen's height, on a phone. `tape`: 56 px, under a number box. */
 		size?: 'wheel' | 'tape';
 		/** A tick's label. */
 		format?: (value: number) => string;

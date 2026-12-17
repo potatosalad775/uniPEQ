@@ -8,8 +8,10 @@
 	Head: the band, its filter type, previous and next, and ⋮ for what acts on the whole band. A
 	device's bands are reset to flat, not removed; only a band past its count (or any, with no device
 	count) has Remove. The type shows the way its count allows: up to five as chips on desktop, more
-	(or on a phone) as a select. Body: `FieldModes` on a phone (a readout, one wheel, a mode for each
-	number), three `BandField`s side by side on desktop.
+	(or on a phone) as a select. On a phone the select's button shows the type's code ("LSC"), the
+	one thing short enough to sit beside the band's name at 360 px; the list it opens gives each
+	name with its code. Body: `FieldModes` on a phone (a tab for each number, over one
+	wheel), three `BandField`s side by side on desktop.
 -->
 <script lang="ts">
 	import {
@@ -49,7 +51,7 @@
 		layout = 'wide'
 	}: {
 		index: number;
-		/** `phone`: one wheel and mode buttons. `wide`: a field for each number. */
+		/** `phone`: a tab for each number, over one wheel. `wide`: a field for each number. */
 		layout?: 'phone' | 'wide';
 	} = $props();
 
@@ -69,7 +71,14 @@
 		const allowed = appTypesOf(slot.types);
 		return allowed.includes(filter.type) ? allowed : [...allowed, filter.type];
 	});
-	const typeOptions = $derived(types.map((t) => ({ value: t, label: TYPE_LABEL[t]() })));
+	/** On a phone the name sits over its code, which is all the trigger there has room for. */
+	const typeOptions = $derived(
+		types.map((t) => ({
+			value: t,
+			label: TYPE_LABEL[t](),
+			description: layout === 'phone' ? t : undefined
+		}))
+	);
 	const asSelect = $derived(layout === 'phone' || types.length > MAX_CHIPS);
 
 	/** Where Reset takes the band (a device's bands are reset, not removed). */
@@ -153,7 +162,9 @@
 							class="mr-1 flex h-8 min-w-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium hover:bg-base-content/5 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none active:bg-base-content/10 disabled:cursor-not-allowed touch:h-10 touch:rounded-full touch:px-4
 								{violation?.type ? 'border-error text-error' : 'border-base-content/20'}"
 						>
-							<span class="truncate">{TYPE_LABEL[filter.type]()}</span>
+							<span class="truncate">
+								{layout === 'phone' ? filter.type : TYPE_LABEL[filter.type]()}
+							</span>
 							<ChevronDown class="size-4 shrink-0 text-base-content/70" aria-hidden="true" />
 						</button>
 					{/snippet}

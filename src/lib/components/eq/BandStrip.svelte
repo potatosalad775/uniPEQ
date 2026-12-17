@@ -33,7 +33,7 @@
 	});
 
 	const chip =
-		'relative flex h-14 w-(--band-strip-item) shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none';
+		'relative flex h-(--band-strip-height) w-(--band-strip-item) shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none';
 	const rest = 'bg-base-100 hover:bg-base-content/5 active:bg-base-content/10';
 	const picked = 'bg-primary text-primary-content';
 </script>

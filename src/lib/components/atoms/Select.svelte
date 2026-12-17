@@ -20,7 +20,8 @@
 		trigger
 	}: {
 		value: T;
-		options: readonly { value: T; label: string }[];
+		/** `description`: a second line under the name, in the touch list only. */
+		options: readonly { value: T; label: string; description?: string }[];
 		onValueChange: (value: T) => void;
 		/** Accessible name for the choices, and the sheet's title. */
 		label: string;

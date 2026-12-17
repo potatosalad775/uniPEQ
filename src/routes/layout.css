@@ -83,16 +83,24 @@
 /*
  * Layout sizes the shell's regions wrap and scroll on: the `wide:` sidebar, the least width of
  * the band table beside the graph (under it, the table wraps below the editor) and of the graph
- * and editor column, the value wheel on a phone and its tape under a number box, one band of the
- * band strip.
+ * and editor column, the tape under a number box, one band of the band strip.
+ * The phone's EQ screen has to hold the graph, the band strip and the whole band editor without
+ * scrolling, on a 4.7-inch player as on a large phone. So the graph takes the height that is left,
+ * down to `--graph-min`, and the sizes under it follow the screen's height between two limits
+ * (the larger from about 780 px up) instead of switching at a breakpoint: the value wheel, a
+ * field tab over it, a band chip, and the gap between the screen's blocks.
  */
 :root {
 	--sidebar-width: 20rem;
 	--band-column-min: 21.25rem;
 	--editor-column-min: 30rem;
-	--wheel-height: 8.25rem;
 	--tape-height: 3.5rem;
 	--band-strip-item: 3rem;
+	--graph-min: 6.5rem;
+	--wheel-height: clamp(5.5rem, 30dvh - 7rem, 8.25rem);
+	--field-tab-height: clamp(3.5rem, 8.2dvh, 4rem);
+	--band-strip-height: clamp(3rem, 7.2dvh, 3.5rem);
+	--eq-gap: clamp(0.5rem, 1.5dvh, 0.75rem);
 }
 
 :root {

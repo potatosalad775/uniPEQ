@@ -1,6 +1,6 @@
 /**
  * One number the docked editor edits (a band's frequency, gain or Q, the preamp's level), as its
- * two layouts take it: the phone's readout, wheel and mode buttons (`FieldModes`) and the desktop's
+ * two layouts take it: the phone's tabs and wheel (`FieldModes`) and the desktop's
  * field with a number box and a tape (`BandField`).
  */
 import type { Domain } from '@potatosalad775/eqcaps-core';
