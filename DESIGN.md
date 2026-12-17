@@ -174,7 +174,7 @@ one before writing markup.
 | One of many, or long names | `Select`: your trigger, a `SelectMenu` under a mouse, an `OptionList` in a `Sheet` under touch; names wrap, never truncate | a truncated row |
 | A device setting | `ControlRows`: switch, segments or select inline; stacked with a full-width select when a value is long (`choiceShape` decides) | |
 | On/off | `Switch` in a `ListRow` with `for` | |
-| A band value (gain, frequency, Q) | `ValueWheel`: a flat ruler tape, `size="wheel"` (88 to 132 px) on a phone, `size="tape"` (56 px) under a number box on desktop | a short slider |
+| A band value (gain, frequency, Q) | `ValueWheel`: a flat ruler tape, `size="wheel"` (88 to 132 px) on a phone, `size="tape"` (56 px) under a number box on desktop. It snaps to round numbers, the ones the arrow keys step through (`fieldTicks`) | a short slider; steps counted from the minimum, which land on 113 and 131 Hz |
 | A coarse number | `Slider` | |
 | The selected band | `BandEditor`, docked. Phone: Gain / Frequency / Q as tabs that each show their value, over one wheel; the picked tab is the readout, and a second tap opens it as a number box. The filter type is a select that shows the type's code (LSC), with the names in its list. Desktop: three fields | a sheet over the graph; a selector under the wheel, where it scrolls out of view; a separate readout |
 | Picking a band | `BandStrip` (phone), `BandTable` (desktop, scrolls inside its card) | |

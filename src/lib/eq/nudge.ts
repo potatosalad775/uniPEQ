@@ -1,7 +1,7 @@
 /**
- * Keyboard steps for a band's fields, shared by the graph's nodes and the band editor: musical for
- * frequency and Q (fractions of an octave, so a step means the same at 50 Hz and 5 kHz), linear for
- * gain, and always onto the slot's domain.
+ * Steps for a band's fields, shared by the graph's nodes, the band editor and its wheel: round
+ * numbers for frequency and Q, spaced wider as the value grows (so a step sounds about the same at
+ * 50 Hz and 5 kHz), linear for gain, and always onto the slot's domain.
  */
 import { near, project, type Domain } from '@potatosalad775/eqcaps-core';
 
@@ -37,10 +37,61 @@ export function shownField(field: BandField, v: number): number {
 	return Math.abs(fine - v) < 1e-9 ? fine : round(v, d);
 }
 
+/** One stop of a field's steps; a `major` one is a rounder number, which the wheel labels. */
+export interface FieldTick {
+	value: number;
+	major: boolean;
+}
+
+/** Ticks per major one. */
+export const MAJOR = 5;
+
+/** Each decade's steps, as parts of it: 100, 105 … 200, 210 … 500, 520 … 1000. */
+const DECADE = [
+	{ from: 1, to: 2, step: 0.05 },
+	{ from: 2, to: 5, step: 0.1 },
+	{ from: 5, to: 10, step: 0.2 }
+];
+
+/**
+ * The round numbers frequency or Q steps along within `d`, ends included; every fifth is major
+ * (100, 125, 150). Q goes by 0.01 below 1, so that 0.71 is one of them. A grid too coarse for a
+ * step takes its place, or the nearest whole number of grid steps under it (4 Hz for 5 on a 2 Hz
+ * grid); one finer than an edit keeps (1/256) only moves each number onto it.
+ */
+export function fieldTicks(
+	d: Extract<Domain, { min: number }>,
+	field: Exclude<BandField, 'gain'>
+): FieldTick[] {
+	const { min, max } = d;
+	const grid = 'step' in d ? d.step : 0;
+	const fine = EDIT_STEP[field];
+	// A number this close outside an end is the end as shown: 0.1 for a device's 0.1015625.
+	const reach = fine / 2;
+	const out: FieldTick[] = [];
+	for (let exp = -2; 10 ** exp <= max + reach; exp++) {
+		const decade = 10 ** exp;
+		for (const { from, to, step: part } of DECADE) {
+			let step = field === 'q' && exp < 0 ? fine : Math.max(fine, part * decade);
+			if (grid > fine - 1e-9) step = Math.max(1, Math.floor(step / grid + 1e-9)) * grid;
+			const end = (to * decade) / step - 1e-9;
+			for (let n = Math.ceil((from * decade) / step - 1e-9); n < end; n++) {
+				const value = round(n * step, 9);
+				if (value < min - reach || value > max + reach) continue;
+				out.push({ value: project(value, d, field), major: n % MAJOR === 0 });
+			}
+		}
+	}
+	const [first, last] = [project(min, d, field), project(max, d, field)];
+	if (!out.length || !near(out[0].value, first)) out.unshift({ value: first, major: false });
+	if (!near(out[out.length - 1].value, last)) out.push({ value: last, major: false });
+	return out;
+}
+
 /**
  * `current` moved one step up (`dir` 1) or down (-1) within `d`; `coarse` (Shift) takes a bigger
- * one. Fine / coarse: frequency 1/24 / 1/3 octave, Q 1/12 / 1/2 octave, gain 0.1 (or the grid
- * step) / 1 dB. A value list moves one listed value (three when coarse).
+ * one. Fine / coarse: frequency and Q the next of their `fieldTicks` / the next major one, gain 0.1
+ * (or the grid step) / 1 dB. A value list moves one listed value (three when coarse).
  */
 export function nudge(
 	d: Domain,
@@ -64,11 +115,19 @@ export function nudge(
 		}
 		return values[Math.min(values.length - 1, Math.max(0, i))];
 	}
+	if (field !== 'gain') {
+		const all = fieldTicks(d, field);
+		const ticks = coarse ? all.filter((t) => t.major) : all;
+		// As shown: from 0.98, the device's 0.98046875 would look like no step at all.
+		const from = shownField(field, current);
+		const next =
+			dir > 0
+				? (ticks.find((t) => shownField(field, t.value) > from) ?? all[all.length - 1])
+				: (ticks.findLast((t) => shownField(field, t.value) < from) ?? all[0]);
+		return next.value;
+	}
 	const grid = 'step' in d ? d.step : 0;
-	let v: number;
-	if (field === 'gain') v = current + dir * (coarse ? Math.max(1, grid) : Math.max(0.1, grid));
-	else if (field === 'freq') v = current * 2 ** (dir * (coarse ? 1 / 3 : 1 / 24));
-	else v = current * 2 ** (dir * (coarse ? 1 / 2 : 1 / 12));
+	const v = current + dir * (coarse ? Math.max(1, grid) : Math.max(0.1, grid));
 	const next = project(roundField(field, v), d, field);
 	// A coarse grid can round a small step back onto where it started: take one grid step instead.
 	if (grid > 0 && near(next, current)) return project(current + dir * grid, d, field);
