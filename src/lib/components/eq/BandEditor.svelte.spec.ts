@@ -115,16 +115,16 @@ describe('BandEditor', () => {
 		await expect.element(page.getByText('Allowed: -12 – 12 dB, step 0.1')).toBeVisible();
 	});
 
-	it("steps with the tape's keys, musically, as one undo step", async () => {
+	it("steps with the tape's keys, along round numbers, as one undo step", async () => {
 		render(BandEditor, { index: 0 });
 		(page.getByRole('slider', { name: 'Frequency' }).element() as HTMLElement).focus();
 		await userEvent.keyboard('{ArrowRight}{ArrowRight}');
-		expect(eqStore.filters[0].freq).toBe(1059);
+		expect(eqStore.filters[0].freq).toBe(1100);
 		(page.getByRole('slider', { name: 'Gain' }).element() as HTMLElement).focus();
 		await userEvent.keyboard('{ArrowLeft}');
 		expect(eqStore.filters[0].gain).toBe(2.9);
 		eqStore.undo();
-		expect(eqStore.filters[0].freq).toBe(1059);
+		expect(eqStore.filters[0].freq).toBe(1100);
 		eqStore.undo();
 		expect(eqStore.filters[0].freq).toBe(1000);
 	});
@@ -134,7 +134,7 @@ describe('BandEditor', () => {
 		const freq = page.getByRole('spinbutton', { name: 'Frequency' });
 		await freq.click();
 		await userEvent.keyboard('{ArrowUp}{ArrowUp}');
-		expect(eqStore.filters[0].freq).toBe(1059);
+		expect(eqStore.filters[0].freq).toBe(1100);
 		await userEvent.keyboard('{Escape}');
 		expect(eqStore.filters[0].freq).toBe(1000);
 	});
@@ -261,6 +261,24 @@ describe('BandEditor', () => {
 		eqStore.undo();
 		expect(eqStore.filters[0].freq).toBe(30);
 		expect(eqStore.canUndo).toBe(false);
+	});
+
+	it('drags frequency and Q from one round number to the next', async () => {
+		eqStore.replace([{ type: 'PK', freq: 1043, q: 0.7, gain: 3 }], 0);
+		render(BandEditor, { index: 0 });
+		await expect.element(page.getByRole('slider', { name: 'Frequency' })).toBeVisible();
+		for (const name of ['Frequency', 'Q']) {
+			const { down, move, up } = finger(name);
+			await down(0);
+			for (let x = 1; x <= 16; x++) {
+				await move(-x);
+				expect([1043, 1050, 1100, 1150]).toContain(eqStore.filters[0].freq);
+			}
+			await frames(6);
+			await up(-16);
+		}
+		expect(eqStore.filters[0].freq).toBe(1150);
+		expect(eqStore.filters[0].q).toBe(0.72);
 	});
 
 	it('follows the finger that started a drag, not a second one', async () => {

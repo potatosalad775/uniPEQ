@@ -146,7 +146,7 @@
 				valueText={valueText(spec)}
 				format={(v) => tickLabel(spec.field, v)}
 				disabled={spec.disabled || !eqConstraintStore.editable}
-				onChange={(value, change) => applyWheel(spec, scale, value, change)}
+				onChange={(value, change) => applyWheel(spec, value, change)}
 				onStep={(dir, coarse) =>
 					spec.onChange(
 						nudge(spec.domain, spec.field, spec.value, dir, coarse),

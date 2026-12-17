@@ -1,10 +1,12 @@
 <!--
 	The phone's bottom bar: which device, whether it has the EQ on screen, and the one action that
 	would change that (Write, Review, Reconnect, Connect). Pinned, and it never changes height: the
-	status line cross-fades and the button appears in place, so nothing moves under a finger. The
-	whole bar except the button opens the Device screen. Its second line is the one status line
-	(device-peq invariant 6) and the live region screen readers hear; the modernGraphTool link shares
-	it while it waits on something (`link-status.ts` ranks the two). A second action (Read beside
+	status line is always one line and cross-fades, and the button appears in place, so nothing moves
+	under a finger. A status too long for the line slides to its end and back once, then rests with
+	its cut end faded; the Device screen, which the whole bar except the button opens, has it in full.
+	The line is the one status line (device-peq invariant 6) and the live region screen readers hear;
+	the modernGraphTool link shares it while it waits on something (`link-status.ts` ranks the two).
+	It doesn't name the profile: the header does, right above the graph. A second action (Read beside
 	Write) belongs on the Device screen. The device's name truncates here only.
 -->
 <script lang="ts">
@@ -14,7 +16,6 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Button from '#lib/components/atoms/Button.svelte';
-	import { deviceEqChoices } from '#lib/device-peq/eq-choices.svelte.js';
 	import type { SyncAction } from '#lib/device-peq/sync-status.js';
 	import { barStatus } from '#lib/link/bar-status.svelte.js';
 	import * as m from '#lib/paraglide/messages.js';
@@ -29,22 +30,7 @@
 	const action = $derived<SyncAction | null>(
 		status?.actions?.at(-1) ?? (name === null ? 'connect' : null)
 	);
-	/** The profile leads the line while there is only routine news to follow it. */
-	const profile = $derived(
-		devicePeqStore.connection &&
-			deviceEqChoices.hasPresets &&
-			status &&
-			!status.link &&
-			status.tone !== 'error' &&
-			status.tone !== 'warning'
-			? deviceEqChoices.current?.label
-			: undefined
-	);
-	const text = $derived.by(() => {
-		if (name === null && !status) return m.device_bar_none();
-		const line = status?.text ?? '';
-		return profile && line ? `${profile} · ${line}` : profile || line;
-	});
+	const text = $derived(name === null && !status ? m.device_bar_none() : (status?.text ?? ''));
 
 	const ACTION_LABEL = {
 		read: m.sync_read,
@@ -104,12 +90,18 @@
 		>
 			{name ?? m.device_peq_label()}
 		</button>
-		<p class="grid text-xs text-base-content/70" role="status">
+		<!-- The edges fade in the margin, so a line that fits is never dimmed. -->
+		<p
+			class="@container -mx-2 grid min-h-4 overflow-hidden mask-x-from-[calc(100%-0.5rem)] text-xs text-base-content/70"
+			role="status"
+		>
 			{#key text}
 				<span
-					class="col-start-1 row-start-1 line-clamp-2 {status?.tone === 'error'
+					class="slide col-start-1 row-start-1 w-max px-2 whitespace-nowrap {status?.tone ===
+					'error'
 						? 'text-error'
 						: ''}"
+					style:animation-duration="{3 + text.length * 0.06}s"
 					in:fade={{ duration: 150 }}
 					out:fade={{ duration: 150 }}
 				>
@@ -135,3 +127,33 @@
 		</span>
 	{/if}
 </div>
+
+<style>
+	/*
+	 * There and back, with a rest at each end to read it. `100cqi` is the line's width and `100%`
+	 * the text's own, so a text that fits doesn't move. The part of the way is what is animated, not
+	 * the transform: Chromium keeps painting a transform's first distance, and the action's button
+	 * narrows the line just as a text arrives.
+	 */
+	@property --slid {
+		syntax: '<number>';
+		inherits: false;
+		initial-value: 0;
+	}
+
+	.slide {
+		transform: translateX(calc(var(--slid) * min(0px, 100cqi - 100%)));
+		animation: slide 2 alternate ease-in-out;
+	}
+
+	@keyframes slide {
+		from,
+		25% {
+			--slid: 0;
+		}
+		75%,
+		to {
+			--slid: 1;
+		}
+	}
+</style>
