@@ -1020,6 +1020,7 @@ class DevicePeqService {
 			if (slot === undefined) return;
 			devicePeqStore.target(slot);
 			if (!devicePeqStore.hasUnwritten) await this.read(true);
+			else this.#resumePending();
 			return;
 		}
 		// Another preset, or the EQ on or off, changes what plays as much as a write does.
@@ -1037,6 +1038,7 @@ class DevicePeqService {
 			return true;
 		});
 		if (switched && !devicePeqStore.hasUnwritten) await this.read(true);
+		else if (switched !== undefined) this.#resumePending();
 	}
 
 	// ── The device's own list of presets ──────────────────────────────────────
@@ -1154,6 +1156,7 @@ class DevicePeqService {
 			(e) => this.#presetFailed(e, conn)
 		);
 		if (retargeted && !devicePeqStore.hasUnwritten) await this.read(true);
+		else if (retargeted !== undefined) this.#resumePending();
 	}
 
 	// ── The device's EQs ──────────────────────────────────────────────────────
@@ -1383,6 +1386,16 @@ class DevicePeqService {
 		clearTimeout(this.#timer);
 		this.#timer = undefined;
 		devicePeqStore.autoDueAt = null;
+	}
+
+	/**
+	 * After an operation that dropped the waiting auto-write because it could move the target. On
+	 * the same preset still (`inSync` is known), the edit is still to be written, and waits again.
+	 * Not after one that failed: the device may have moved without saying so.
+	 */
+	#resumePending(): void {
+		if (this.#timer !== undefined || !this.autoWriting || this.needsConsent) return;
+		if (devicePeqStore.inSync === false && !devicePeqStore.autoPaused) this.#schedule();
 	}
 
 	/**

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import { fakeConnection } from '#lib/device-peq/__fixtures__/connection.js';
+import type { PeqCapabilities } from '#lib/device-peq/types.js';
 import { hardwareProfile } from '#lib/eq/__fixtures__/profiles.js';
 import { devicePeqStore } from '#lib/stores/device-peq-store.svelte.js';
 import { eqStore } from '#lib/stores/eq-store.svelte.js';
@@ -10,8 +11,8 @@ import { devicePeqService } from './device-peq-service.svelte';
 
 const BAND = { type: 'PK', freq: 1000, q: 1, gain: 0 };
 
-async function connected() {
-	const conn = fakeConnection(hardwareProfile('dac', { bandCount: 1 }));
+async function connected(capabilities: Partial<PeqCapabilities> = {}) {
+	const conn = fakeConnection(hardwareProfile('dac', { bandCount: 1 }), capabilities);
 	conn.device.pull = async () => ({ filters: [{ ...BAND }], preamp: 0 }) as never;
 	const pushed: number[] = [];
 	const push = vi.fn(async (r: { filters: { gain: number }[] }) => {
@@ -105,6 +106,50 @@ describe('auto-write through its timer', () => {
 		expect(devicePeqStore.autoDueAt).toBeNull();
 		await vi.advanceTimersByTimeAsync(settingsStore.autoPushDelayMs * 2);
 		expect(push).not.toHaveBeenCalled();
+	});
+
+	it('still writes an edit when the EQ is switched off, or off and on, before the delay', async () => {
+		const { pushed } = await connected({ canEnable: true });
+		edit(3);
+		await devicePeqService.switchTo('off');
+		expect(devicePeqStore.autoDueAt).not.toBeNull();
+		await vi.advanceTimersByTimeAsync(settingsStore.autoPushDelayMs);
+		expect(pushed).toEqual([3]);
+
+		edit(5);
+		await devicePeqService.switchTo('off');
+		// What the EQ's switch asks for on a device with no preset to name.
+		await devicePeqService.switchTo('on');
+		await vi.advanceTimersByTimeAsync(settingsStore.autoPushDelayMs);
+		expect(pushed).toEqual([3, 5]);
+	});
+
+	it('drops the edit when a switch fails: the device may be on another preset', async () => {
+		const { conn, push } = await connected({ canEnable: true });
+		conn.device.setEnabled = async () => {
+			throw Object.assign(new Error('gone'), { name: 'BridgeError', code: 'timeout' });
+		};
+		edit(3);
+		await devicePeqService.switchTo('off');
+		expect(devicePeqStore.statusIsError).toBe(true);
+		await vi.advanceTimersByTimeAsync(settingsStore.autoPushDelayMs * 2);
+		expect(push).not.toHaveBeenCalled();
+	});
+
+	it('still writes an edit when another of the presets is deleted before the delay', async () => {
+		const slots = [0, 1].map((id) => ({ id, name: `P${id}`, writable: true }));
+		const { conn, pushed } = await connected({ canEnable: true, editsSlots: true, slots });
+		devicePeqStore.relisted(slots, 0, true);
+		devicePeqStore.target(0);
+		conn.device.slots = async () => slots.slice(0, 1);
+		conn.device.currentSlot = async () => 0;
+		conn.device.deleteSlot = async () => {};
+		await devicePeqService.read(true);
+		flushSync();
+		edit(3);
+		await devicePeqService.deletePreset(1);
+		await vi.advanceTimersByTimeAsync(settingsStore.autoPushDelayMs);
+		expect(pushed).toEqual([3]);
 	});
 
 	it('writes after an operation that was under way when the delay passed', async () => {
