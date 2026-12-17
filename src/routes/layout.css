@@ -21,8 +21,9 @@
 		'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
 
 	/*
-	 * `wide:` = the desktop/tablet layout (side rail, graph beside the editor). Below it the app
-	 * uses the phone layout (bottom tab bar, stacked panels). One breakpoint for the whole shell.
+	 * `wide:` = the desktop/tablet layout (the device sidebar, the band table beside the graph and
+	 * the editor). Below it the app uses the phone layout (header, graph, band strip, docked editor,
+	 * device bar). One breakpoint for the whole shell; past it, panels wrap on their minimum widths.
 	 */
 	--breakpoint-wide: 56.25rem;
 
@@ -52,8 +53,6 @@
 	--color-base-content: var(--color-base-content);
 	--color-primary: var(--color-primary);
 	--color-primary-content: var(--color-primary-content);
-	--color-secondary: var(--color-secondary);
-	--color-secondary-content: var(--color-secondary-content);
 	--color-accent: var(--color-accent);
 	--color-accent-content: var(--color-accent-content);
 	--color-neutral: var(--color-neutral);
@@ -66,7 +65,13 @@
 	--color-warning-content: var(--color-warning-content);
 	--color-error: var(--color-error);
 	--color-error-content: var(--color-error-content);
+	--color-overlay: var(--color-overlay);
+	--color-thumb: var(--color-thumb);
+	--color-graph-grid-major: var(--color-graph-grid-major);
+	--color-graph-grid-minor: var(--color-graph-grid-minor);
+	--color-graph-axis-label: var(--color-graph-axis-label);
 	--color-graph-grid-text: var(--color-graph-grid-text);
+	--color-graph-baseline: var(--color-graph-baseline);
 }
 
 /*
@@ -75,13 +80,19 @@
  * `--safe-area-inset-*` with the real values. Prefer those, then env(), then 0.
  * Use as `pt-(--inset-top)` etc.
  */
-/* The shell's toast sits above the EQ tab's sync bar while it shows. */
+/*
+ * Layout sizes the shell's regions wrap and scroll on: the `wide:` sidebar, the least width of
+ * the band table beside the graph (under it, the table wraps below the editor) and of the graph
+ * and editor column, the value wheel on a phone and its tape under a number box, one band of the
+ * band strip.
+ */
 :root {
-	--toast-lift: 0px;
-}
-
-:root:has([data-sync-bar][data-open]) {
-	--toast-lift: 3.5rem;
+	--sidebar-width: 20rem;
+	--band-column-min: 21.25rem;
+	--editor-column-min: 30rem;
+	--wheel-height: 8.25rem;
+	--tape-height: 3.5rem;
+	--band-strip-item: 3rem;
 }
 
 :root {
@@ -189,7 +200,7 @@ textarea,
 	margin-top: calc((4px - var(--thumb, 16px)) / 2);
 	border: none;
 	border-radius: 9999px;
-	background: var(--color-primary);
+	background: var(--color-thumb);
 	box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
 }
 
@@ -198,7 +209,7 @@ textarea,
 	height: var(--thumb, 16px);
 	border: none;
 	border-radius: 9999px;
-	background: var(--color-primary);
+	background: var(--color-thumb);
 	box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
 }
 
@@ -267,7 +278,7 @@ html.theme-transition *::after {
 
 /*
  * In the background (platform/app-state). While the modernGraphTool link keeps the WebView
- * "visible", a running animation (the sync bar's ring, a spinner) would keep drawing frames.
+ * "visible", a running animation (the status line's ring, a spinner) would keep drawing frames.
  */
 html[data-background] *,
 html[data-background] *::before,

@@ -29,6 +29,18 @@ import { eqStore } from './eq-store.svelte';
 
 export class PresetStore {
 	index = $state.raw<PresetIndexEntry[]>([]);
+	/** The preset last loaded into the EQ, and the undo step it left the list on. */
+	#applied = $state.raw<{ id: string; step: number; epoch: number } | null>(null);
+
+	/** The saved preset the EQ still is: the one last loaded or saved, until the next edit. */
+	get current(): string | null {
+		const a = this.#applied;
+		return a && a.step === eqStore.step && a.epoch === eqStore.epoch ? a.id : null;
+	}
+
+	#mark(id: string): void {
+		this.#applied = { id, step: eqStore.step, epoch: eqStore.epoch };
+	}
 
 	constructor(private readonly storage: PresetStorage = presetStorage) {}
 
@@ -79,6 +91,7 @@ export class PresetStore {
 			preamp: pregain,
 			...(right && apart ? { right: { filters: pad(right.filters), preamp: right.pregain } } : {})
 		});
+		this.#mark(id);
 		return { ...parsed, leftOnly: !!right && !apart };
 	}
 

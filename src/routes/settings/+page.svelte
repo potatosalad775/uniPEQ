@@ -88,8 +88,9 @@
 
 <PageHeader title={m.nav_settings()} />
 <!-- Android-style lists: rows with the control trailing, choices in menus. -->
-<PageBody class="flex flex-col gap-5 pb-6 wide:max-w-2xl">
-	<ListSection title={m.settings_display()}>
+<!-- The sections flow into as many columns as fit, so a large window is not one long strip. -->
+<PageBody class="columns-sm gap-5 pb-[calc(0.25rem+var(--inset-bottom))]">
+	<ListSection class="mb-5 break-inside-avoid" title={m.settings_display()}>
 		<SelectMenu
 			label={m.settings_theme()}
 			value={settingsStore.theme}
@@ -122,7 +123,7 @@
 		</SelectMenu>
 	</ListSection>
 
-	<ListSection title={m.settings_device()}>
+	<ListSection class="mb-5 break-inside-avoid" title={m.settings_device()}>
 		<ListRow
 			label={m.device_peq_auto_write()}
 			description={m.settings_auto_write_hint()}
@@ -166,7 +167,7 @@
 		</ListRow>
 	</ListSection>
 
-	<ListSection title={m.settings_diagnostics()}>
+	<ListSection class="mb-5 break-inside-avoid" title={m.settings_diagnostics()}>
 		<ListRow label={m.settings_verbose()} description={m.settings_verbose_hint()} for="verbose">
 			{#snippet trailing()}
 				<Switch id="verbose" bind:checked={settingsStore.verboseLogging} />
@@ -179,7 +180,7 @@
 		</ListRow>
 	</ListSection>
 
-	<ListSection title={m.settings_about_database()}>
+	<ListSection class="mb-5 break-inside-avoid" title={m.settings_about_database()}>
 		<ListRow
 			label="eqcaps"
 			description={m.settings_source_hint()}
@@ -206,7 +207,7 @@
 		{/if}
 	</ListSection>
 
-	<ListSection title={m.settings_about()}>
+	<ListSection class="mb-5 break-inside-avoid" title={m.settings_about()}>
 		<ListRow
 			label={m.app_name()}
 			description={m.settings_version({

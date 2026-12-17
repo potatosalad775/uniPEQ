@@ -67,6 +67,30 @@ export function eqControls(controls: readonly Control[], eq: string | undefined)
 	return controls.filter((c) => c.eq !== undefined && c.eq === (eq ?? true));
 }
 
+/** How a choice is shown in its row. */
+export type ChoiceShape = 'segments' | 'select' | 'stacked';
+
+/** A name longer than this doesn't fit beside its row's label: the choice stacks under it. */
+const LONG_NAME = 16;
+/** Segments fit beside a label while there are few and their names are short together. */
+const MAX_CHOICE_SEGMENTS = 4;
+const SEGMENTS_TEXT = 16;
+
+/**
+ * The shape a choice's names allow: two to four short ones inline as segments; more, all short,
+ * as a select at the row's end; any long one stacked, the label on its own line over a full-width
+ * select field. The rows are as narrow as 288 px (the sidebar), which is what "short" means here.
+ */
+export function choiceShape(options: readonly { label: string }[]): ChoiceShape {
+	const lengths = options.map((o) => o.label.length);
+	if (lengths.some((n) => n > LONG_NAME)) return 'stacked';
+	const total = lengths.reduce((a, b) => a + b, 0);
+	if (options.length >= 2 && options.length <= MAX_CHOICE_SEGMENTS && total <= SEGMENTS_TEXT) {
+		return 'segments';
+	}
+	return 'select';
+}
+
 /** The most values a range can have and still be offered as segments in a row. */
 const MAX_SEGMENTS = 3;
 

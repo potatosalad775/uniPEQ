@@ -37,7 +37,7 @@
 			{type}
 			bind:value
 			{placeholder}
-			class="block w-full rounded-md border border-base-content/20 px-3 py-2 focus:ring-1 focus:ring-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 touch:h-12 touch:rounded-lg touch:text-base {icon
+			class="block w-full rounded-md border border-base-content/20 px-3 py-2 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 touch:h-12 touch:rounded-lg touch:text-base {icon
 				? 'pl-9'
 				: ''}"
 			{...restProps}

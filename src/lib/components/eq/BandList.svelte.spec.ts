@@ -4,6 +4,7 @@ import { page } from 'vitest/browser';
 import { fakeConnection } from '#lib/device-peq/__fixtures__/connection.js';
 import { hardwareProfile } from '#lib/eq/__fixtures__/profiles.js';
 import { devicePeqStore } from '#lib/stores/device-peq-store.svelte.js';
+import { editorTarget } from '#lib/stores/editor-target.svelte.js';
 import { eqStore } from '#lib/stores/eq-store.svelte.js';
 import * as m from '#lib/paraglide/messages.js';
 import BandList from './BandList.svelte';
@@ -37,10 +38,11 @@ describe('BandList', () => {
 		await expect.element(page.getByRole('button', { name: /^1/ })).toBeEnabled();
 	});
 
-	it('keeps a built-in preset read-only, with no Fit', async () => {
+	it('says a built-in preset is read-only, with no Fit; its rows still open', async () => {
 		onSlot(0);
 		await expect.element(page.getByText(/built-in presets, so it can't be edited/)).toBeVisible();
-		await expect.element(page.getByRole('button', { name: /^1/ })).toBeDisabled();
+		await page.getByRole('button', { name: /^1/ }).first().click();
+		expect(editorTarget.current).toBe(0);
 		await expect.element(page.getByText(/fewer/)).not.toBeInTheDocument();
 		await expect
 			.element(page.getByRole('button', { name: m.eq_fit_title() }))

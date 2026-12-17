@@ -27,11 +27,11 @@
 
 	const toneClasses: Record<BadgeTone, string> = {
 		neutral: 'bg-base-300 text-base-content/80',
-		primary: 'bg-primary/15 text-primary',
-		info: 'bg-info/15 text-info',
-		success: 'bg-success/15 text-success',
-		warning: 'bg-warning/15 text-warning',
-		error: 'bg-error/15 text-error'
+		primary: 'bg-primary/10 text-primary',
+		info: 'bg-info/10 text-info',
+		success: 'bg-success/10 text-success',
+		warning: 'bg-warning/10 text-warning',
+		error: 'bg-error/10 text-error'
 	};
 </script>
 

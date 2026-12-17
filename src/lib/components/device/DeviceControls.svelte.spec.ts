@@ -8,7 +8,9 @@ import { hardwareProfile } from '#lib/eq/__fixtures__/profiles.js';
 import { devicePeqService } from '#lib/services/device-peq-service.svelte.js';
 import { devicePeqStore } from '#lib/stores/device-peq-store.svelte.js';
 import DeviceControls from './DeviceControls.svelte';
-import SyncBar from './SyncBar.svelte';
+import DeviceBar from './DeviceBar.svelte';
+
+vi.mock('$app/navigation', () => ({ goto: vi.fn(async () => undefined) }));
 
 /** A DS3 connected and its controls read, as connecting leaves it. */
 async function connected(values?: Record<string, number>) {
@@ -27,7 +29,11 @@ describe('DeviceControls', () => {
 	it('shows the controls the device has now, under their roles', async () => {
 		await connected();
 		await expect.element(page.getByRole('heading', { name: 'Device settings' })).toBeVisible();
-		await expect.element(page.getByRole('button', { name: /^USB mode.*UAC 2\.0/ })).toBeVisible();
+		await expect
+			.element(
+				page.getByRole('group', { name: 'USB mode' }).getByRole('radio', { name: 'UAC 2.0' })
+			)
+			.toBeChecked();
 		await expect
 			.element(page.getByRole('button', { name: /^DAC filter.*Fast Linear/ }))
 			.toBeVisible();
@@ -37,10 +43,15 @@ describe('DeviceControls', () => {
 		await expect.element(page.getByText('Sound mode')).not.toBeInTheDocument();
 	});
 
-	it('shows nothing for a device without controls', async () => {
+	it('says so for a device without controls, and shows nothing as a card', async () => {
 		devicePeqStore.setConnected(ds3Connection().conn, 7, true);
-		render(DeviceControls);
-		await expect.element(page.getByText('Device settings')).not.toBeInTheDocument();
+		const panel = await render(DeviceControls);
+		await expect
+			.element(page.getByText('This device has no settings of its own to change here.'))
+			.toBeVisible();
+		panel.unmount();
+		render(DeviceControls, { card: true });
+		await expect.element(page.getByText(/settings/)).not.toBeInTheDocument();
 	});
 
 	it('writes a switch and a choice when changed', async () => {
@@ -73,26 +84,26 @@ describe('DeviceControls', () => {
 	it('asks before a change that restarts the device', async () => {
 		const { conn, write } = await connected();
 		conn.reopen = vi.fn(async () => null);
-		const usbMode = page.getByRole('button', { name: /^USB mode/ });
+		const uac1 = page
+			.getByRole('group', { name: 'USB mode' })
+			.getByRole('radio', { name: 'UAC 1.0' });
 		await expect.element(page.getByText('Changing this restarts the device.')).toBeVisible();
 
-		await usbMode.click();
-		await page.getByRole('menuitemradio', { name: 'UAC 1.0' }).click();
+		await uac1.click();
 		const dialog = page.getByRole('dialog', { name: 'Change USB mode?' });
 		await expect.element(dialog).toBeVisible();
 		await dialog.getByRole('button', { name: 'Cancel' }).click();
 		await expect.element(dialog).not.toBeInTheDocument();
 		expect(write).not.toHaveBeenCalled();
 
-		await usbMode.click();
-		await page.getByRole('menuitemradio', { name: 'UAC 1.0' }).click();
+		await uac1.click();
 		await page.getByRole('dialog').getByRole('button', { name: 'Change' }).click();
 		await vi.waitFor(() => expect(write).toHaveBeenCalledWith('uacMode', 1));
 	});
 
-	it('says under the control, and in the sync bar, when the EQ stops applying', async () => {
+	it('says under the control, and in the device bar, when the EQ stops applying', async () => {
 		await connected({ uacMode: 0, filterMode: 0, upsample: 1, volume: 20, led: 0 });
-		render(SyncBar);
+		render(DeviceBar);
 		await expect
 			.element(page.getByText("The device doesn't apply its EQ with this setting."))
 			.toBeVisible();

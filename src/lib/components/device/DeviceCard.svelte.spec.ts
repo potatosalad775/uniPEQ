@@ -12,9 +12,9 @@ import { settingsStore } from '#lib/stores/settings-store.svelte.js';
 import { devicePeqStore } from '#lib/stores/device-peq-store.svelte.js';
 import { eqStore } from '#lib/stores/eq-store.svelte.js';
 import BandList from '#lib/components/eq/BandList.svelte';
-import DevicePanel from './DevicePanel.svelte';
+import DeviceCard from './DeviceCard.svelte';
+import DeviceProfiles from './DeviceProfiles.svelte';
 import ReviewDialog from './ReviewDialog.svelte';
-import SyncBar from './SyncBar.svelte';
 import { devicePeqService } from '#lib/services/device-peq-service.svelte.js';
 
 // The volume warning has its own specs (device-peq-service); here writes go straight out.
@@ -25,12 +25,16 @@ afterEach(() => {
 	settingsStore.writeWarning = true;
 });
 
-/** The panel as the EQ tab has it: its status in the sync bar, its review in the dialog. */
+/** The card as the sidebar has it: the device's profiles under it, its review in the dialog. */
 function renderPanel() {
-	render(DevicePanel);
-	render(SyncBar);
+	render(DeviceCard);
+	render(DeviceProfiles);
 	render(ReviewDialog);
 }
+
+/** A cell of the device profiles grid. */
+const profile = (name: string, group = 'Device EQ') =>
+	page.getByRole('group', { name: group }).getByRole('button', { name, exact: true });
 
 function ka17(): DeviceConnection & { device: { [k: string]: ReturnType<typeof vi.fn> } } {
 	const capabilities: PeqCapabilities = {
@@ -99,7 +103,7 @@ function ka17(): DeviceConnection & { device: { [k: string]: ReturnType<typeof v
 	} as never;
 }
 
-describe('DevicePanel', () => {
+describe('DeviceCard', () => {
 	afterEach(() => devicePeqStore.forget());
 
 	it('offers to connect a USB device when nothing is connected', async () => {
@@ -115,7 +119,7 @@ describe('DevicePanel', () => {
 
 		await expect.element(page.getByText('FiiO KA17')).toBeVisible();
 		await expect.element(page.getByText('10 bands · -12 to 12 dB')).toBeVisible();
-		await expect.element(page.getByRole('button', { name: /^Device EQ.*USER1$/ })).toBeVisible();
+		await expect.element(profile('USER1')).toHaveAttribute('aria-pressed', 'true');
 
 		await page.getByRole('button', { name: "Replace the band list with the device's EQ" }).click();
 		await expect.element(page.getByText('Read 2 band(s) from the device')).toBeVisible();
@@ -130,8 +134,7 @@ describe('DevicePanel', () => {
 		devicePeqStore.setConnected(conn, 4);
 		renderPanel();
 
-		await page.getByRole('button', { name: /^Device EQ/ }).click();
-		await page.getByRole('menuitemradio', { name: 'Off (EQ bypassed)' }).click();
+		await profile('Off (EQ bypassed)').click();
 		await vi.waitFor(() => expect(conn.device.setEnabled).toHaveBeenCalledWith(false));
 		expect(devicePeqStore.selection).toBe('off');
 	});
@@ -151,16 +154,14 @@ describe('DevicePanel', () => {
 		devicePeqStore.setConnected(conn, 0);
 		renderPanel();
 
-		await expect
-			.element(page.getByRole('status').getByText(/built-in device preset/))
-			.toBeVisible();
+		await expect.element(page.getByText(/built-in device preset/)).toBeVisible();
 		await expect
 			.element(page.getByRole('button', { name: /built-in device preset/ }))
 			.toBeDisabled();
 	});
 });
 
-describe('DevicePanel writing', () => {
+describe('DeviceCard writing', () => {
 	/** A KA17 whose profile takes peaks only, so a shelf needs a review. */
 	function peaksOnly() {
 		const conn = ka17();
@@ -254,7 +255,7 @@ describe('DevicePanel writing', () => {
 	});
 });
 
-describe('DevicePanel with an EQ on no stored preset', () => {
+describe('DeviceCard with an EQ on no stored preset', () => {
 	/** A Qudelix-like device whose EQ is on no preset, opened as connecting opens one. */
 	async function connectUnsaved() {
 		const device = twoEqDevice({ preset: null });
@@ -264,50 +265,42 @@ describe('DevicePanel with an EQ on no stored preset', () => {
 		return device;
 	}
 
-	const deviceEq = (shows: string) =>
-		page.getByRole('button', { name: new RegExp(`^Device EQ.*${shows}$`) });
-
 	afterEach(async () => {
 		await devicePeqService.disconnect();
 		devicePeqStore.forget();
 	});
 
-	it('shows it as Device EQ, read and written where it is', async () => {
+	it('says the device is on it, read and written where it is', async () => {
 		await connectUnsaved();
 		renderPanel();
 
-		await expect.element(deviceEq('Unsaved EQ')).toBeVisible();
+		await expect.element(page.getByText('The device is on: Unsaved EQ')).toBeVisible();
 		await expect
 			.element(page.getByRole('button', { name: "Replace the band list with the device's EQ" }))
 			.toBeEnabled();
 		await expect
 			.element(page.getByRole('button', { name: 'Send the band list to the device' }))
 			.toBeEnabled();
-		await deviceEq('Unsaved EQ').click();
-		await expect.element(page.getByRole('menuitemradio', { name: 'Custom #1' })).toBeVisible();
-		await expect
-			.element(page.getByRole('menuitemradio', { name: 'Unsaved EQ' }))
-			.not.toBeInTheDocument();
+		await expect.element(profile('Custom #1')).toHaveAttribute('aria-pressed', 'false');
+		await expect.element(profile('Unsaved EQ')).not.toBeInTheDocument();
 	});
 
 	it('turns the EQ off, and back on without loading a preset over it', async () => {
 		const { state } = await connectUnsaved();
 		renderPanel();
 
-		await deviceEq('Unsaved EQ').click();
-		await page.getByRole('menuitemradio', { name: 'Off (EQ bypassed)' }).click();
-		await expect.element(deviceEq('Off \\(EQ bypassed\\)')).toBeVisible();
+		await profile('Off (EQ bypassed)').click();
+		await expect.element(profile('Off (EQ bypassed)')).toHaveAttribute('aria-pressed', 'true');
 		expect(state.enabled.usr).toBe(false);
 
-		await deviceEq('Off \\(EQ bypassed\\)').click();
-		await page.getByRole('menuitemradio', { name: 'Unsaved EQ' }).click();
-		await expect.element(deviceEq('Unsaved EQ')).toBeVisible();
+		await profile('Unsaved EQ').click();
+		await expect.element(page.getByText('The device is on: Unsaved EQ')).toBeVisible();
 		expect(state.enabled.usr).toBe(true);
 		expect(state.preset.usr).toBeNull();
 	});
 });
 
-describe('DevicePanel with the demo device', () => {
+describe('DeviceCard with the demo device', () => {
 	beforeEach(() => {
 		resetDemoDac();
 		settingsStore.autoPushEnabled = false;
@@ -324,7 +317,7 @@ describe('DevicePanel with the demo device', () => {
 
 		await page.getByRole('button', { name: /simulated DAC/ }).click();
 		await expect.element(page.getByText('uniPEQ Demo DAC')).toBeVisible();
-		await expect.element(page.getByRole('button', { name: /^Device EQ.*USER1$/ })).toBeVisible();
+		await expect.element(profile('USER1')).toHaveAttribute('aria-pressed', 'true');
 		await expect.element(page.getByText('Simulated device')).toBeVisible();
 		await expect.element(page.getByText('Community verified')).not.toBeInTheDocument();
 		await expect
@@ -341,7 +334,7 @@ describe('DevicePanel with the demo device', () => {
 	});
 });
 
-describe('DevicePanel with a device that edits its presets', () => {
+describe('DeviceCard with a device that edits its presets', () => {
 	type Device = Required<PeqDevice>;
 
 	/**
@@ -391,20 +384,17 @@ describe('DevicePanel with a device that edits its presets', () => {
 	const more = (name: string) => sheet().getByRole('button', { name: `More actions for ${name}` });
 
 	async function openSheet() {
-		await page.getByRole('button', { name: /^Device EQ/ }).click();
+		await page.getByRole('button', { name: 'Presets on the device' }).click();
 		await expect.element(sheet()).toBeVisible();
 	}
 
 	afterEach(() => devicePeqStore.forget());
 
-	it('opens from one row: what is used, the choices in order with the current checked', async () => {
+	it('opens from Manage: what is used, the choices in order with the current checked', async () => {
 		listing();
 		renderPanel();
 
-		await expect
-			.element(page.getByRole('button', { name: /^Presets on the device/ }))
-			.not.toBeInTheDocument();
-		await expect.element(page.getByRole('button', { name: /^Device EQ.*Bass$/ })).toBeVisible();
+		await expect.element(profile('Bass')).toHaveAttribute('aria-pressed', 'true');
 		await openSheet();
 		await expect.element(sheet().getByText('3 of 4 used')).toBeVisible();
 		const rows = sheet().getByRole('listitem').elements();
@@ -434,7 +424,7 @@ describe('DevicePanel with a device that edits its presets', () => {
 		await row('Airy').click();
 		await vi.waitFor(() => expect(setEnabled).toHaveBeenCalledWith(true, 1));
 		await expect.element(sheet()).not.toBeInTheDocument();
-		await expect.element(page.getByRole('button', { name: /^Device EQ.*Airy$/ })).toBeVisible();
+		await expect.element(profile('Airy')).toHaveAttribute('aria-pressed', 'true');
 	});
 
 	it('renames and deletes the preset whose ⋮ was used, not the one playing', async () => {
@@ -493,7 +483,7 @@ describe('DevicePanel with a device that edits its presets', () => {
 		await expect.element(add).toMatchTextContent(/no room for another/);
 	});
 
-	it("keeps the device's only preset, and still opens from its row", async () => {
+	it("keeps the device's only preset, and still opens", async () => {
 		listing(['Only']);
 		renderPanel();
 		await openSheet();
@@ -523,7 +513,7 @@ describe('DevicePanel with a device that edits its presets', () => {
 		await expect.element(sheet()).toBeVisible();
 	});
 
-	it('leaves a device that cannot edit its presets with its menu, and no sheet', async () => {
+	it('leaves a device that cannot edit its presets with its grid, and no sheet', async () => {
 		devicePeqStore.setConnected(
 			fakeConnection(hardwareProfile('dac', { bandCount: 8 }), {
 				readsSlot: true,
@@ -537,8 +527,10 @@ describe('DevicePanel with a device that edits its presets', () => {
 		);
 		renderPanel();
 
-		await page.getByRole('button', { name: /^Device preset.*USER1$/ }).click();
-		await expect.element(page.getByRole('menuitemradio', { name: 'USER2' })).toBeVisible();
-		await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+		await expect.element(profile('USER1', 'Device preset')).toBeVisible();
+		await expect.element(profile('USER2', 'Device preset')).toBeVisible();
+		await expect
+			.element(page.getByRole('button', { name: 'Presets on the device' }))
+			.not.toBeInTheDocument();
 	});
 });

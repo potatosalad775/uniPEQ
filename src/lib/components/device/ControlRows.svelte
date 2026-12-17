@@ -1,10 +1,14 @@
 <!--
 	Device controls as rows (eqcaps `protocol.controls`), one each in the order given: a toggle is a
-	switch, a choice a select menu (as Device EQ is), a range a slider that writes once let go, and
-	a range of two or three values a segmented choice. A control is written only when the user
+	switch; a choice shows the way its names allow (`choiceShape`): a few short ones as segments in
+	the row, more as a select at the row's end, and any long one stacked, the label on its own line
+	over a full-width select whose value wraps, so a name like "F-8 Minimum Phase Slow Roll-off Low
+	Dispersion" is never cut; a range is a slider that writes once let go, and a range of two or
+	three values a segmented choice. A select opens a menu under a mouse and an option list in a
+	sheet under touch (`Select`). A control is written only when the user
 	changes it, and the row shows what the device holds: its value follows the read-back, not the
 	press. One that restarts the device asks first; one set so that the EQ doesn't apply says so
-	under it, and the sync bar says it too. A gain per channel is one balance slider, in the left
+	under it, and the status line says it too. A gain per channel is one balance slider, in the left
 	channel's place. Shared by the device panel (the device's own settings) and the band card (the
 	settings of the EQ it edits), which each bring their list and say when it is `disabled`.
 -->
@@ -15,7 +19,7 @@
 	import ListRow from '#lib/components/atoms/ListRow.svelte';
 	import ModalDialog from '#lib/components/atoms/ModalDialog.svelte';
 	import SegmentedControl from '#lib/components/atoms/SegmentedControl.svelte';
-	import SelectMenu from '#lib/components/atoms/SelectMenu.svelte';
+	import Select from '#lib/components/atoms/Select.svelte';
 	import Slider from '#lib/components/atoms/Slider.svelte';
 	import Switch from '#lib/components/atoms/Switch.svelte';
 	import {
@@ -23,6 +27,7 @@
 		balanceOf,
 		balanceValue,
 		balanceWrites,
+		choiceShape,
 		controlLabel,
 		controlValueLabel,
 		rangeChoices
@@ -111,23 +116,67 @@
 			{/snippet}
 		</ListRow>
 	{:else if control.kind === 'choice'}
-		<SelectMenu
-			{label}
-			value={String(current(control))}
-			options={(control.values ?? []).map((v) => ({ value: String(v.value), label: v.name }))}
-			onValueChange={(next) => void set(control, Number(next))}
-		>
-			{#snippet trigger(props)}
-				<ListRow {label} description={hint(control)} disabled={off} buttonProps={props}>
-					{#snippet trailing()}
-						<span class="max-w-32 truncate">
-							{controlValueLabel(control, current(control))}
-						</span>
-						<ChevronDown class="ml-1 size-4" aria-hidden="true" />
-					{/snippet}
-				</ListRow>
-			{/snippet}
-		</SelectMenu>
+		{@const options = (control.values ?? []).map((v) => ({
+			value: String(v.value),
+			label: v.name
+		}))}
+		{@const shape = choiceShape(options)}
+		{#if shape === 'segments'}
+			<ListRow {label} description={hint(control)} {disabled}>
+				{#snippet trailing()}
+					<!-- The segment follows what the device holds: a write it refuses leaves it where it was. -->
+					<SegmentedControl
+						{label}
+						bind:value={() => String(current(control)), (next) => void set(control, Number(next))}
+						{options}
+						disabled={off}
+						class="min-w-28"
+					/>
+				{/snippet}
+			</ListRow>
+		{:else}
+			<Select
+				{label}
+				value={String(current(control))}
+				{options}
+				onValueChange={(next) => void set(control, Number(next))}
+			>
+				{#snippet trigger(props)}
+					{#if shape === 'stacked'}
+						<!-- A long name gets the row's whole width, and wraps rather than being cut. -->
+						<div class="flex flex-col gap-1.5 px-4 py-2.5 {disabled ? 'opacity-50' : ''}">
+							<span id="device-control-{control.id}-label" class="text-sm touch:text-base">
+								{label}
+							</span>
+							<button
+								type="button"
+								{...props}
+								aria-labelledby="device-control-{control.id}-label device-control-{control.id}-value"
+								disabled={off}
+								class="flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-md border border-base-content/20 px-3 py-2 text-left text-sm hover:bg-base-content/5 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none active:bg-base-content/10 disabled:cursor-not-allowed touch:min-h-12 touch:rounded-lg touch:text-base"
+							>
+								<span id="device-control-{control.id}-value" class="min-w-0 flex-1 wrap-anywhere">
+									{controlValueLabel(control, current(control))}
+								</span>
+								<ChevronDown class="size-4 shrink-0 text-base-content/70" aria-hidden="true" />
+							</button>
+							{#if hint(control)}
+								<span class="text-xs text-base-content/70 touch:text-sm">{hint(control)}</span>
+							{/if}
+						</div>
+					{:else}
+						<ListRow {label} description={hint(control)} disabled={off} buttonProps={props}>
+							{#snippet trailing()}
+								<span class="max-w-40 text-right wrap-anywhere">
+									{controlValueLabel(control, current(control))}
+								</span>
+								<ChevronDown class="ml-1 size-4 shrink-0" aria-hidden="true" />
+							{/snippet}
+						</ListRow>
+					{/if}
+				{/snippet}
+			</Select>
+		{/if}
 	{:else if choices}
 		<ListRow {label} description={hint(control)} {disabled}>
 			{#snippet trailing()}
@@ -146,7 +195,7 @@
 				<!-- The unit once, after the numbers, as the band rows write theirs: three segments
 					with a unit each would leave a phone's row no room for the label. -->
 				{#if control.unit === 'dB'}
-					<span class="ml-1.5 text-xs text-base-content/60">dB</span>
+					<span class="ml-1.5 text-xs text-base-content/70">dB</span>
 				{/if}
 			{/snippet}
 		</ListRow>

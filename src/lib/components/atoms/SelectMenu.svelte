@@ -1,7 +1,8 @@
 <!--
 	One-of-N as a `Menu` of radio items, anchored to what opens it (rather than a radio dialog
-	stacked on a sheet): a check marks the current choice, and picking one closes the menu. Pair it
-	with a `ListRow` given the trigger props (`buttonProps`) that shows the current choice.
+	stacked on a sheet): a check marks the current choice, and picking one closes the menu. A long
+	name wraps; it is never cut where it is being chosen. Reach for `Select`, which opens this under
+	a mouse and an `OptionList` sheet under touch.
 -->
 <script lang="ts" generics="T extends string">
 	import { Check } from '@lucide/svelte';
@@ -26,7 +27,7 @@
 	} = $props();
 </script>
 
-<Menu {trigger}>
+<Menu {trigger} class="max-w-80">
 	<DropdownMenu.RadioGroup
 		{value}
 		onValueChange={(next) => {
@@ -37,10 +38,10 @@
 		{#each options as option (option.value)}
 			<DropdownMenu.RadioItem
 				value={option.value}
-				class="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-3 text-sm outline-none select-none data-highlighted:bg-base-content/10 touch:min-h-12 touch:text-base"
+				class="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-3 py-1.5 text-sm outline-none select-none data-highlighted:bg-base-content/10 touch:min-h-12 touch:text-base"
 			>
 				{#snippet children({ checked })}
-					<span class="min-w-0 flex-1 truncate {checked ? 'font-medium text-primary' : ''}">
+					<span class="min-w-0 flex-1 wrap-anywhere {checked ? 'font-medium text-primary' : ''}">
 						{option.label}
 					</span>
 					<Check

@@ -1,5 +1,7 @@
 <!-- Copied from modernGraphTool src/lib/components/atoms/Skeleton.svelte @ 23ddc4dd. -->
 <script lang="ts">
+	import * as m from '#lib/paraglide/messages.js';
+
 	let {
 		class: className = '',
 		width = '100%',
@@ -16,5 +18,5 @@
 	style:width
 	style:height
 	role="status"
-	aria-label="Loading"
+	aria-label={m.loading()}
 ></div>
