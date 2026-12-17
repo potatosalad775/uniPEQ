@@ -3,20 +3,31 @@
 	Adapted from modernGraphTool src/lib/components/features/DevicePeq.svelte @ 23ddc4dd.
 	Before a connection: why this environment can't reach a device (if it can't), Connect, the demo
 	device (offered in every build), and a pick where a connect found several.
-	Connected: the device by name (whole: it wraps, never cut) with its sync dot and Disconnect; its
-	limits and firmware; the profile's status and experimental badges, links to the profile in the
-	eqcaps inspector and to its wrong-constraint form, and what is worth knowing about the profile as
-	text; the sync line; the EQ's on/off switch on a device with one memory; "Write automatically";
-	Read and Write, equal widths. Write is the screen's one primary action, off (not hidden) while
-	there is nothing it could reach. The device's presets are in `DeviceProfiles`, its settings in
-	`DeviceControls`. The demo device shows as simulated, without a status or eqcaps links: eqcaps
-	doesn't list its profile.
+	Connected: the device by name (whole: it wraps, never cut) with its sync dot and a ⋮ that holds
+	the links to the profile in the eqcaps inspector and to its wrong-constraint form; its limits and
+	firmware; the profile's status and experimental badges, and what is worth knowing about the
+	profile as text; the sync line; the EQ's on/off switch on a device with one memory; "Write
+	automatically"; Read and Write, equal widths; and Disconnect last, quiet and full width, where it
+	is found without being in the way. Write is the screen's one primary action, off (not hidden)
+	while there is nothing it could reach. The device's presets, and the EQ's switch where there are
+	several, are in `DeviceProfiles`; its settings in `DeviceControls`. The demo device shows as
+	simulated, without a status or the ⋮: eqcaps doesn't list its profile.
 -->
 <script lang="ts">
-	import { FlaskConical, TriangleAlert, Unplug, Usb } from '@lucide/svelte';
+	import {
+		EllipsisVertical,
+		ExternalLink,
+		Flag,
+		FlaskConical,
+		TriangleAlert,
+		Unplug,
+		Usb
+	} from '@lucide/svelte';
 	import { domainBounds } from '@potatosalad775/eqcaps-core';
 	import Badge from '#lib/components/atoms/Badge.svelte';
 	import Button from '#lib/components/atoms/Button.svelte';
+	import Menu from '#lib/components/atoms/Menu.svelte';
+	import MenuItem from '#lib/components/atoms/MenuItem.svelte';
 	import OptionList from '#lib/components/atoms/OptionList.svelte';
 	import Switch from '#lib/components/atoms/Switch.svelte';
 	import StatusMark from './StatusMark.svelte';
@@ -221,16 +232,32 @@
 			<div class="flex items-start gap-2">
 				<span class="flex h-6 shrink-0 items-center"><StatusMark {status} dot /></span>
 				<p class="min-w-0 flex-1 font-medium wrap-anywhere">{connection.name}</p>
-				<Button
-					title={m.device_peq_disconnect()}
-					variant="ghost"
-					size="sm"
-					class="-my-1 shrink-0 gap-1.5"
-					onclick={() => devicePeqService.disconnect()}
-				>
-					<Unplug class="size-4" aria-hidden="true" />
-					{m.device_peq_disconnect()}
-				</Button>
+				{#if profileUrl}
+					<Menu class="min-w-56">
+						{#snippet trigger(props)}
+							<Button
+								{...props}
+								title={m.device_peq_more()}
+								size="icon-sm"
+								variant="ghost"
+								class="-my-0.5 -mr-1 shrink-0"
+								activeOnOpen
+							>
+								<EllipsisVertical class="size-4" aria-hidden="true" />
+							</Button>
+						{/snippet}
+						<MenuItem href={profileUrl}>
+							{#snippet icon()}<ExternalLink class="size-4 shrink-0" aria-hidden="true" />{/snippet}
+							{m.device_peq_view_profile()}
+						</MenuItem>
+						{#if reportUrl && !isDraft}
+							<MenuItem href={reportUrl}>
+								{#snippet icon()}<Flag class="size-4 shrink-0" aria-hidden="true" />{/snippet}
+								{m.device_peq_report_limits()}
+							</MenuItem>
+						{/if}
+					</Menu>
+				{/if}
 			</div>
 			<p class="text-xs text-base-content/70 touch:text-sm">
 				{limitsSummary}{#if devicePeqStore.firmware}
@@ -247,8 +274,7 @@
 			{/if}
 		</div>
 
-		<!-- Device profile status and urls -->
-		<div class="flex flex-wrap items-center gap-1 gap-x-3">
+		<div class="flex flex-wrap items-center gap-1">
 			{#if statusBadge}
 				<Badge tone={statusBadge.tone}>{statusBadge.text}</Badge>
 			{/if}
@@ -257,16 +283,6 @@
 					<FlaskConical class="size-3" aria-hidden="true" />
 					{m.device_peq_experimental_badge()}
 				</Badge>
-			{/if}
-			{#if profileUrl}
-				<p class="flex flex-wrap text-xs touch:text-sm">
-					{@render link(profileUrl, m.device_peq_view_profile())}
-				</p>
-				{#if reportUrl && !isDraft}
-					<p class="flex flex-wrap text-xs touch:text-sm">
-						{@render link(reportUrl, m.device_peq_report_limits())}
-					</p>
-				{/if}
 			{/if}
 		</div>
 
@@ -393,5 +409,16 @@
 				</div>
 			{/if}
 		{/if}
+
+		<Button
+			title={m.device_peq_disconnect()}
+			variant="ghost"
+			size="sm"
+			class="gap-1.5"
+			onclick={() => devicePeqService.disconnect()}
+		>
+			<Unplug class="size-4" aria-hidden="true" />
+			{m.device_peq_disconnect()}
+		</Button>
 	{/if}
 </section>

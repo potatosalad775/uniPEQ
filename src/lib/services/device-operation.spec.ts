@@ -93,12 +93,12 @@ describe('switching to a value Device EQ does not offer', () => {
 		}
 	);
 
-	it('still switches to a listed preset, and the EQ off and on', async () => {
+	it('still switches to a listed preset, and the EQ off and back on where it was', async () => {
 		const setEnabled = withPresets();
 		await devicePeqService.switchTo('p2');
 		await devicePeqService.switchTo('off');
 		await devicePeqService.switchTo('on');
-		expect(setEnabled.mock.calls).toEqual([[true, 2], [false], [true, 1]]);
+		expect(setEnabled.mock.calls).toEqual([[true, 2], [false], [true, 2]]);
 	});
 
 	/** A device with presets and no EQ switch: Device EQ only picks what Read and Write reach. */

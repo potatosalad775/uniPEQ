@@ -1013,7 +1013,7 @@ class DevicePeqService {
 		const slot = value.startsWith('p')
 			? Number(value.slice(1))
 			: value === 'on'
-				? devicePeqStore.slots[0]?.id
+				? devicePeqStore.resumeSlot
 				: undefined;
 		if (!conn.device.capabilities.canEnable) {
 			// Nothing to switch: the control only picks what Read and Write reach.

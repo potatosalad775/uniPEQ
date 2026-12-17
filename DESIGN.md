@@ -130,6 +130,8 @@ from it; there is no tab bar and no rail.
   (at least 340 px, grows to a third; drops below when there is no room).
 - Device things live with the device: the DeviceBar on a phone, the Sidebar on desktop. No device
   controls along a top bar.
+- The device card ends with Disconnect, a quiet full-width ghost Button under Read and Write:
+  found without being in the way of the name.
 - Long device lists are the normal case: design for 32 bands, 8 filter types, 10 device profiles
   and 11 controls with names like "F-8 Minimum Phase Slow Roll-off Low Dispersion" (Fosi DS3,
   Topping DX5 II), then check that 5 bands still looks intended.
@@ -178,7 +180,10 @@ one before writing markup.
 | A coarse number | `Slider` | |
 | The selected band | `BandEditor`, docked. Phone: Gain / Frequency / Q as tabs that each show their value, over one wheel; the picked tab is the readout, and a second tap opens it as a number box. The filter type is a select that shows the type's code (LSC), with the names in its list. Desktop: three fields | a sheet over the graph; a selector under the wheel, where it scrolls out of view; a separate readout |
 | Picking a band | `BandStrip` (phone), `BandTable` (desktop, scrolls inside its card) | |
-| Switching EQ profile | `ProfileSwitcher` in the phone header; the same `ProfileLists` (the device's, then the app's) in the `Sidebar`. The device's EQ Off is a full-width row apart from its grid, under a hairline: it is no profile. Save current and Import file are two equal halves under the app list's heading; a long label wraps inside its half | a separate tab; Off as one more cell; actions trailing a long list |
+| Switching EQ profile | `ProfileSwitcher` in the phone header; the same `ProfileLists` (the device's, then the app's) in the `Sidebar`. The device's EQ on/off is a `Switch` over its preset grid, never a cell: off is no profile, and the grid dims and keeps the preset it comes back on marked | a separate tab; Off as one more preset |
+| Editing the device's own presets | Edit in the section heading turns the grid into the editor until Done: a name is renamed in place, a ✕ on each deletes (after a ModalDialog), a last dashed cell adds | a separate manage sheet or screen |
+| An action for a section | one icon Button in its heading (`icon-sm`), opening a `Menu` when there are several (the + over the app's profiles: Save current, Import file, each with a `description`). A menu is as wide as its words, so a long translation wraps there | a row of labelled buttons after the list; full-width action rows |
+| A link out of the app that isn't worth a line | `MenuItem href` in a ⋮ `Menu` (the device card's eqcaps links) | a row of text links |
 | Text | `Input` | |
 | A settings list | `ListSection` of `ListRow`s; the whole row is the target | a small button at the end of a pressable row |
 | A status pill | `Badge` (not pressable) | |
