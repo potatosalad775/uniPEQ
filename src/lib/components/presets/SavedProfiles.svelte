@@ -4,7 +4,7 @@
 	stays marked until the EQ is edited) and its ⋮ renames and tags it, duplicates it, exports it
 	as a file, or deletes it, which asks first. With a device connected, each says how it fits the
 	device (eqcaps' `fit`). Search shows once the list is long. "Save current" and "Import file"
-	end the list. Results go to the toast, as every transient result does; a sheet this is in covers
+	sit under the heading, as two equal halves. Results go to the toast, as every transient result does; a sheet this is in covers
 	it, so a failure closes the sheet.
 -->
 <script lang="ts">
@@ -144,6 +144,39 @@
 		{m.profiles_saved()}
 	</h2>
 
+	<!-- Two equal halves whose labels wrap, centred, so a long translation grows the pair taller
+	     rather than spilling one under the other. Above the list, so they stay in reach of a long one. -->
+	<div class="grid grid-cols-2 gap-2">
+		<Button
+			title={m.presets_save_title()}
+			size="sm"
+			variant="outline"
+			class="gap-1.5 text-center text-balance"
+			disabled={eqStore.filters.length === 0}
+			onclick={() => (saveOpen = true)}
+		>
+			<Plus class="size-4 shrink-0" aria-hidden="true" />
+			{m.profiles_save_current()}
+		</Button>
+		<Button
+			title={m.presets_import_title()}
+			size="sm"
+			variant="outline"
+			class="gap-1.5 text-center text-balance"
+			onclick={() => fileInput?.click()}
+		>
+			<FileUp class="size-4 shrink-0" aria-hidden="true" />
+			{m.presets_import()}
+		</Button>
+		<input
+			bind:this={fileInput}
+			type="file"
+			accept=".json,.txt,application/json,text/plain"
+			class="hidden"
+			onchange={importFile}
+		/>
+	</div>
+
 	{#if searchable}
 		<Input
 			bind:value={query}
@@ -236,37 +269,6 @@
 			{/each}
 		</ul>
 	{/if}
-
-	<div class="-mx-2 flex flex-wrap gap-1">
-		<Button
-			title={m.presets_save_title()}
-			size="sm"
-			variant="ghost"
-			class="gap-1.5"
-			disabled={eqStore.filters.length === 0}
-			onclick={() => (saveOpen = true)}
-		>
-			<Plus class="size-4" aria-hidden="true" />
-			{m.profiles_save_current()}
-		</Button>
-		<Button
-			title={m.presets_import_title()}
-			size="sm"
-			variant="ghost"
-			class="gap-1.5"
-			onclick={() => fileInput?.click()}
-		>
-			<FileUp class="size-4" aria-hidden="true" />
-			{m.presets_import()}
-		</Button>
-		<input
-			bind:this={fileInput}
-			type="file"
-			accept=".json,.txt,application/json,text/plain"
-			class="hidden"
-			onchange={importFile}
-		/>
-	</div>
 </section>
 
 <SavePresetDialog bind:open={saveOpen} onFail={onPick} />

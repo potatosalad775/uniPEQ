@@ -13,7 +13,7 @@
 	doesn't list its profile.
 -->
 <script lang="ts">
-	import { FlaskConical, TriangleAlert, Usb } from '@lucide/svelte';
+	import { FlaskConical, TriangleAlert, Unplug, Usb } from '@lucide/svelte';
 	import { domainBounds } from '@potatosalad775/eqcaps-core';
 	import Badge from '#lib/components/atoms/Badge.svelte';
 	import Button from '#lib/components/atoms/Button.svelte';
@@ -224,10 +224,11 @@
 				<Button
 					title={m.device_peq_disconnect()}
 					variant="ghost"
-					size="xs"
-					class="shrink-0"
+					size="sm"
+					class="-my-1 shrink-0 gap-1.5"
 					onclick={() => devicePeqService.disconnect()}
 				>
+					<Unplug class="size-4" aria-hidden="true" />
 					{m.device_peq_disconnect()}
 				</Button>
 			</div>

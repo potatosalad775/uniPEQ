@@ -9,7 +9,7 @@
 	type Props = WithChildren<Button.RootProps> & {
 		title: string;
 		variant?: 'primary' | 'muted' | 'destructive' | 'outline' | 'ghost' | 'link';
-		size?: 'xs' | 'sm' | 'md' | 'lg' | 'toolbar' | 'icon' | 'icon-sm' | 'icon-xs';
+		size?: 'sm' | 'md' | 'lg' | 'toolbar' | 'icon' | 'icon-sm' | 'icon-xs';
 		/**
 		 * Highlight the button while the surface it opens is showing. bits-ui puts
 		 * `data-state="open"` on a trigger, and popover triggers want the pressed wash
@@ -37,10 +37,9 @@
 	};
 
 	// uniPEQ: under `touch:` (a finger) every size grows to a touch target and turns
-	// pill-shaped: `md` and `icon` are 48 px, `sm` and `icon-sm` 40 px, `xs` and `icon-xs` 32 px
+	// pill-shaped: `md` and `icon` are 48 px, `sm` and `icon-sm` 40 px, `icon-xs` 32 px
 	// (only for a control that sits inside a larger tappable row).
 	const sizeClasses = {
-		xs: 'px-1.5 py-0.5 text-[10px] touch:min-h-8 touch:px-3 touch:text-xs',
 		sm: 'px-2.5 py-1.5 text-xs touch:min-h-10 touch:px-4 touch:text-sm',
 		md: 'px-4 py-2 text-sm touch:min-h-12 touch:px-6',
 		lg: 'px-6 py-3 text-base touch:min-h-14',

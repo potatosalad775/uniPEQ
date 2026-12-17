@@ -69,7 +69,7 @@ Quieter ink is `base-content` at an opacity, never a grey:
 
 Pretendard Variable, then the system stack. Tailwind sizes: `text-xs` 12/16, `text-sm` 14/20,
 `text-base` 16/24, `text-lg` 18/28, plus `text-2xl` 24/32 (the value readout), 11 px (badges) and 10 px (graph
-labels, the xs Button). Weights 400, 500 (`font-medium`, controls), 600 (`font-semibold`, titles
+labels). Weights 400, 500 (`font-medium`, controls), 600 (`font-semibold`, titles
 and values); no bold. Numbers that change in place use `tabular-nums`.
 
 | style | classes | where |
@@ -178,7 +178,7 @@ one before writing markup.
 | A coarse number | `Slider` | |
 | The selected band | `BandEditor`, docked. Phone: Gain / Frequency / Q as tabs that each show their value, over one wheel; the picked tab is the readout, and a second tap opens it as a number box. The filter type is a select that shows the type's code (LSC), with the names in its list. Desktop: three fields | a sheet over the graph; a selector under the wheel, where it scrolls out of view; a separate readout |
 | Picking a band | `BandStrip` (phone), `BandTable` (desktop, scrolls inside its card) | |
-| Switching EQ profile | `ProfileSwitcher` in the phone header; the same `ProfileLists` (the device's, then the app's) in the `Sidebar` | a separate tab |
+| Switching EQ profile | `ProfileSwitcher` in the phone header; the same `ProfileLists` (the device's, then the app's) in the `Sidebar`. The device's EQ Off is a full-width row apart from its grid, under a hairline: it is no profile. Save current and Import file are two equal halves under the app list's heading; a long label wraps inside its half | a separate tab; Off as one more cell; actions trailing a long list |
 | Text | `Input` | |
 | A settings list | `ListSection` of `ListRow`s; the whole row is the target | a small button at the end of a pressable row |
 | A status pill | `Badge` (not pressable) | |
