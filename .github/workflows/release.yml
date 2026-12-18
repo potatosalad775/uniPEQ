@@ -17,8 +17,12 @@ name: Release
 #   Settings → Environments → github-pages → deployment branches and tags: add the tag rule `v*`.
 #   Play: a Google Cloud service account with the Android Publisher API enabled, invited in Play
 #   Console → Users and permissions with release rights for the app.
+#   Settings → Environments → New environment `release` → deployment branches and tags: add the
+#   branch rule `main` and the tag rule `v*`, and keep the secrets below there. As repository
+#   secrets, a workflow on any pushed branch could read the signing keys; in the environment only
+#   a run from main or a release tag can.
 #
-# Repository secrets:
+# Secrets of the `release` environment:
 #   ANDROID_KEYSTORE_BASE64    base64 of the upload keystore (`base64 -i keystore.jks | pbcopy`)
 #   ANDROID_KEYSTORE_PASSWORD
 #   ANDROID_KEY_ALIAS
@@ -114,6 +118,8 @@ jobs:
   android:
     needs: version
     runs-on: ubuntu-latest
+    # Where the signing keys and the Play key live (see the one-time setup above).
+    environment: release
     permissions:
       contents: write # attach the APK to the release
     env:
@@ -199,7 +205,7 @@ jobs:
           packageName: kr.potatosalad775.unipeq
           releaseFiles: out/uniPEQ-${{ needs.version.outputs.version }}.aab
           releaseName: ${{ needs.version.outputs.version }}
-          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          tracks: ${{ vars.PLAY_TRACK || 'internal' }}
           status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
           whatsNewDirectory: ${{ steps.notes.outputs.dir }}
 

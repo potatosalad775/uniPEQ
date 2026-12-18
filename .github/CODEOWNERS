@@ -1,0 +1,42 @@
+# Paths where a change gets the owner's eyes before it merges. GitHub requests the review on every
+# pull request that touches one; the ruleset on main decides whether that review is required.
+# The last matching line wins, so keep a narrower path below a wider one.
+
+# Releases: the workflows read the signing keys and upload to Play, and a published release can't
+# be taken back (Play refuses a versionCode twice).
+/.github/                        @potatosalad775
+/scripts/release.mjs             @potatosalad775
+/scripts/android-release.mjs     @potatosalad775
+/scripts/changelog.js            @potatosalad775
+/fastlane/                       @potatosalad775
+
+# Android signing and build config: a wrong app id or signing config ships an app that can't update
+# the one people have installed.
+/android/app/build.gradle        @potatosalad775
+/android/build.gradle            @potatosalad775
+/android/variables.gradle        @potatosalad775
+/android/gradle.properties       @potatosalad775
+/android/key.properties.example  @potatosalad775
+/capacitor.config.ts             @potatosalad775
+
+# What decides a pass: the checks, their configuration, and the instructions and settings an agent
+# works under. A change here can make a broken change look green.
+/scripts/check.sh                @potatosalad775
+/.claude/                        @potatosalad775
+/AGENTS.md                       @potatosalad775
+/CLAUDE.md                       @potatosalad775
+/REVIEW.md                       @potatosalad775
+/package.json                    @potatosalad775
+/vite.config.ts                  @potatosalad775
+/eslint.config.js                @potatosalad775
+/tsconfig.json                   @potatosalad775
+/.prettierrc                     @potatosalad775
+/.prettierignore                 @potatosalad775
+/src/acceptance/                 @potatosalad775
+/src/conventions.spec.ts         @potatosalad775
+/src/test-setup.client.ts        @potatosalad775
+
+# Device I/O: the Kotlin plugin and the transport that writes to real hardware, which no spec
+# reaches.
+/native/                         @potatosalad775
+/src/lib/transports/             @potatosalad775

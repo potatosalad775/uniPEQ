@@ -1,0 +1,52 @@
+{
+	"permissions": {
+		"deny": [
+			"Read(/android/key.properties)",
+			"Read(/**/*.jks)",
+			"Read(/**/*.keystore)",
+
+			"Bash(npm run release*)",
+			"Bash(node scripts/release.mjs*)",
+			"Bash(npm publish*)",
+			"Bash(gh release *)",
+			"Bash(gh workflow run *)",
+			"Bash(gh pr merge *)",
+			"Bash(gh secret *)",
+			"Bash(git tag *)",
+			"Bash(git push origin main*)",
+			"Bash(git push --force*)",
+			"Bash(git push -f*)",
+			"Bash(git push * --force*)",
+			"Bash(git push * -f*)",
+			"Bash(git push * --tags*)",
+
+			"Bash(git reset --hard*)",
+			"Bash(git clean *)",
+			"Bash(git checkout -- *)",
+			"Bash(git checkout .)",
+			"Bash(git restore *)",
+			"Bash(git stash drop*)",
+			"Bash(git stash clear*)",
+
+			"Edit(/.claude/hooks/**)",
+			"Edit(/.claude/settings.json)",
+			"Edit(/.claude/settings.local.json)",
+			"Edit(/scripts/check.sh)",
+			"Edit(/src/acceptance/**)"
+		]
+	},
+	"hooks": {
+		"Stop": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "bash",
+						"args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh"],
+						"timeout": 600
+					}
+				]
+			}
+		]
+	}
+}
