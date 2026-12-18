@@ -28,7 +28,8 @@ npm run dev                        # http://localhost:5173
 | `npm run lint` | Prettier check and ESLint; `npm run format` fixes formatting |
 | `npm run build` | Release web build into `dist/`; `-- --mode debug` keeps the debug-only UI |
 
-Before a pull request: `npm run check`, `npm run lint` and `npm test`. CI runs the same.
+Before a pull request: `bash scripts/check.sh`, which runs `check`, `lint`, `test` and `build` in
+turn. CI runs the same file.
 
 To try unreleased eqcaps changes (a new device, a USB id the published data lacks, a handler fix),
 `npm run dev:eqcaps` runs the app on the checkout's package source and data, and
