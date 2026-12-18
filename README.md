@@ -26,7 +26,7 @@ It reads the EQ stored on the device, lets you change it on a graph, and writes 
 
 <!-- Generated from src/lib/data/eqcaps-bundle.json by `npm run data:snapshot`. Edit scripts/readme-devices.ts, not this block. -->
 
-uniPEQ works with **139 USB devices from 20 brands**, plus 23 Walkplay device groups that each cover many dongles sold under other names.
+uniPEQ works with **139 USB devices from 20 brands**, plus 24 Walkplay device groups that each cover many dongles sold under other names.
 
 <details>
 <summary>All supported devices</summary>
@@ -53,11 +53,11 @@ uniPEQ works with **139 USB devices from 20 brands**, plus 23 Walkplay device gr
 | TANGZU | AMBER LION, LZD PRO, NE ZHA2, SUN LU BAN |
 | Topping | D900, DX1 II, DX5 II, DX9 Discrete, E50 II |
 | Truthear | KEYX |
-| Walkplay (device groups) | CS431XX, CS43131 HiFi Audio DSP, CS43198 HiFi DSP Audio, Dual CS43198, ES9039, ES9039 HiFi DSP Audio, SchemeNo10 devices, SchemeNo11 devices, SchemeNo13 devices, SchemeNo15 devices, SchemeNo16 devices, SchemeNo17 devices, SchemeNo18 devices, SchemeNo19 devices, SchemeNo20 devices, SchemeNo21 devices, SchemeNo24 devices, SchemeNo25 devices, SchemeNo26 devices, SchemeNo28 devices, SchemeNo29 devices, SchemeNo30 devices, SchemeNo2801 devices |
+| Walkplay (device groups) | CS431XX, CS43131 HiFi Audio DSP, CS43198 HiFi DSP Audio, Dual CS43198, ES9039, ES9039 HiFi DSP Audio, SchemeNo10 devices, SchemeNo11 devices, SchemeNo13 devices, SchemeNo15 devices, SchemeNo16 devices, SchemeNo17 devices, SchemeNo18 devices, SchemeNo19 devices, SchemeNo20 devices, SchemeNo21 devices, SchemeNo24 devices, SchemeNo25 devices, SchemeNo26 devices, SchemeNo27 devices, SchemeNo28 devices, SchemeNo29 devices, SchemeNo30 devices, SchemeNo2801 devices |
 
 </details>
 
-<sub>Device list from eqcaps data of 2026-12-15.</sub>
+<sub>Device list from eqcaps data of 2026-12-18.</sub>
 
 <!-- devices:end -->
 
