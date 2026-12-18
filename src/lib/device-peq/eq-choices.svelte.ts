@@ -1,7 +1,6 @@
 /**
  * Device EQ's choices: what the device plays, and what Read and Write reach. Shared by the device
- * profiles grid (the sidebar, the profile switcher's sheet), the presets sheet of a device that
- * edits its own, and the profile name in the header.
+ * profiles grid (the sidebar, the profile switcher's sheet) and the profile name in the header.
  */
 import type { Slot } from '@potatosalad775/eqcaps-device-bridge';
 import * as m from '#lib/paraglide/messages.js';
@@ -58,7 +57,24 @@ class DeviceEqChoices {
 
 	current = $derived(this.options.find((o) => o.value === this.value) ?? null);
 
-	/** Several memories: a grid of them. One or none (a walkplay dongle): an on/off switch. */
+	/**
+	 * Where the EQ comes back, turned on again (`devicePeqStore.resumeSlot`), as one of `options`:
+	 * the grid keeps it marked while the EQ is off, and the line under the switch names it.
+	 */
+	resume = $derived.by((): EqChoice | null => {
+		if (!this.#caps?.canEnable) return null;
+		if (devicePeqStore.unsaved) return { value: 'unsaved', label: m.device_peq_eq_unsaved() };
+		const at = devicePeqStore.resumeSlot;
+		// On a preset it doesn't list, the EQ comes back there.
+		if (at === undefined) return { value: 'other', label: m.device_peq_eq_other() };
+		const slot = devicePeqStore.slots.find((s) => s.id === at);
+		return slot ? { value: `p${slot.id}`, label: slot.name, preset: slot } : null;
+	});
+
+	/**
+	 * Several memories: a grid of them, under the EQ's switch where it has one. One or none (a
+	 * walkplay dongle): the switch alone, in the device card.
+	 */
 	hasPresets = $derived(
 		!!this.#caps &&
 			devicePeqStore.slots.length > 1 &&

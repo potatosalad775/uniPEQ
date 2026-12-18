@@ -38,7 +38,9 @@ describe('SavedProfiles', () => {
 	it('saves the EQ, then loads it back after it changed', async () => {
 		devicePeqStore.setConnected(fakeConnection(hardwareProfile('dac', { bandCount: 1 })), null);
 		render(SavedProfiles);
-		await page.getByRole('button', { name: 'Save the current EQ as a preset' }).click();
+		await page.getByRole('button', { name: 'Add a profile' }).click();
+		await expect.element(page.getByRole('menuitem', { name: /^Import file/ })).toBeVisible();
+		await page.getByRole('menuitem', { name: /^Save current/ }).click();
 		const dialog = page.getByRole('dialog');
 		await dialog.getByRole('textbox', { name: 'Name' }).fill('Bright');
 		await dialog.getByRole('button', { name: 'Save the current EQ as a preset' }).click();

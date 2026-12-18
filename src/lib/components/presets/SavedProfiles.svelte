@@ -4,8 +4,9 @@
 	stays marked until the EQ is edited) and its ⋮ renames and tags it, duplicates it, exports it
 	as a file, or deletes it, which asks first. With a device connected, each says how it fits the
 	device (eqcaps' `fit`). Search shows once the list is long. "Save current" and "Import file"
-	end the list. Results go to the toast, as every transient result does; a sheet this is in covers
-	it, so a failure closes the sheet.
+	are the menu of the + in the heading, each with a line saying what it takes. Results go to the
+	toast, as every transient result does; a sheet this is in covers it, so a failure closes the
+	sheet.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
@@ -140,9 +141,48 @@
 </script>
 
 <section aria-labelledby={headingId} class="flex flex-col gap-2">
-	<h2 id={headingId} class="text-xs font-semibold tracking-wide text-primary uppercase">
-		{m.profiles_saved()}
-	</h2>
+	<div class="flex min-h-8 items-center gap-2">
+		<h2
+			id={headingId}
+			class="min-w-0 flex-1 text-xs font-semibold tracking-wide wrap-anywhere text-primary uppercase"
+		>
+			{m.profiles_saved()}
+		</h2>
+		<!-- One mark for both ways in: a menu is as wide as its words, in any language. -->
+		<Menu class="w-72">
+			{#snippet trigger(props)}
+				<Button
+					{...props}
+					title={m.profiles_add()}
+					size="icon-sm"
+					variant="ghost"
+					class="shrink-0 bg-primary/10 text-primary hover:bg-primary/20"
+					activeOnOpen
+				>
+					<Plus class="size-4" aria-hidden="true" />
+				</Button>
+			{/snippet}
+			<MenuItem
+				description={m.presets_save_title()}
+				disabled={eqStore.filters.length === 0}
+				onSelect={() => (saveOpen = true)}
+			>
+				{#snippet icon()}<Plus class="size-4 shrink-0" aria-hidden="true" />{/snippet}
+				{m.profiles_save_current()}
+			</MenuItem>
+			<MenuItem description={m.presets_import_title()} onSelect={() => fileInput?.click()}>
+				{#snippet icon()}<FileUp class="size-4 shrink-0" aria-hidden="true" />{/snippet}
+				{m.presets_import()}
+			</MenuItem>
+		</Menu>
+		<input
+			bind:this={fileInput}
+			type="file"
+			accept=".json,.txt,application/json,text/plain"
+			class="hidden"
+			onchange={importFile}
+		/>
+	</div>
 
 	{#if searchable}
 		<Input
@@ -236,37 +276,6 @@
 			{/each}
 		</ul>
 	{/if}
-
-	<div class="-mx-2 flex flex-wrap gap-1">
-		<Button
-			title={m.presets_save_title()}
-			size="sm"
-			variant="ghost"
-			class="gap-1.5"
-			disabled={eqStore.filters.length === 0}
-			onclick={() => (saveOpen = true)}
-		>
-			<Plus class="size-4" aria-hidden="true" />
-			{m.profiles_save_current()}
-		</Button>
-		<Button
-			title={m.presets_import_title()}
-			size="sm"
-			variant="ghost"
-			class="gap-1.5"
-			onclick={() => fileInput?.click()}
-		>
-			<FileUp class="size-4" aria-hidden="true" />
-			{m.presets_import()}
-		</Button>
-		<input
-			bind:this={fileInput}
-			type="file"
-			accept=".json,.txt,application/json,text/plain"
-			class="hidden"
-			onchange={importFile}
-		/>
-	</div>
 </section>
 
 <SavePresetDialog bind:open={saveOpen} onFail={onPick} />

@@ -47,7 +47,8 @@ describe('ProfileSwitcher', () => {
 
 	it('closes when saving the EQ fails', async () => {
 		vi.spyOn(presetStore, 'saveCurrent').mockRejectedValue(new Error('full'));
-		await sheet().getByRole('button', { name: 'Save the current EQ as a preset' }).click();
+		await sheet().getByRole('button', { name: 'Add a profile' }).click();
+		await page.getByRole('menuitem', { name: /^Save current/ }).click();
 		const dialog = page.getByRole('dialog', { name: 'Save the current EQ as a preset' });
 		await dialog.getByRole('textbox', { name: 'Name' }).fill('Bright');
 		await dialog.getByRole('button', { name: 'Save the current EQ as a preset' }).click();
