@@ -64,7 +64,10 @@ class DeviceEqChoices {
 	resume = $derived.by((): EqChoice | null => {
 		if (!this.#caps?.canEnable) return null;
 		if (devicePeqStore.unsaved) return { value: 'unsaved', label: m.device_peq_eq_unsaved() };
-		const slot = devicePeqStore.slots.find((s) => s.id === devicePeqStore.resumeSlot);
+		const at = devicePeqStore.resumeSlot;
+		// On a preset it doesn't list, the EQ comes back there.
+		if (at === undefined) return { value: 'other', label: m.device_peq_eq_other() };
+		const slot = devicePeqStore.slots.find((s) => s.id === at);
 		return slot ? { value: `p${slot.id}`, label: slot.name, preset: slot } : null;
 	});
 

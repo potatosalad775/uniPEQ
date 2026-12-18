@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { tick } from 'svelte';
 import { page, userEvent } from 'vitest/browser';
 import type { Profile } from '@potatosalad775/eqcaps-core';
 import type { Slot } from '@potatosalad775/eqcaps-device-bridge';
@@ -505,6 +506,47 @@ describe('DeviceCard with a device that edits its presets', () => {
 		(name.element() as HTMLInputElement).blur();
 		await expect.element(name).toHaveValue('a name far too long');
 		expect(renameSlot).toHaveBeenCalledOnce();
+	});
+
+	it('opens the next name with the tap that leaves a changed one', async () => {
+		const { renameSlot } = listing();
+		// A device takes a moment over a rename: the tap is done before the answer.
+		renameSlot.mockImplementationOnce(() => new Promise((done) => setTimeout(done, 100)));
+		renderPanel();
+
+		await edit().click();
+		await renameOf('Bass').click();
+		const name = grid().getByRole('textbox', { name: 'Name' });
+		await name.fill('Deep');
+		// A tap, as the browser takes it: the field loses the focus, then the cell is clicked.
+		(name.element() as HTMLInputElement).blur();
+		await tick();
+		(renameOf('Airy').element() as HTMLButtonElement).click();
+		await vi.waitFor(() => expect(renameSlot).toHaveBeenCalledWith(0, 'Deep'));
+		await expect.element(grid().getByRole('textbox', { name: 'Name' })).toHaveValue('Airy');
+	});
+
+	it('keeps a name typed while the device is busy, and calls nothing refused', async () => {
+		const { renameSlot } = listing();
+		renderPanel();
+
+		await edit().click();
+		await renameOf('Bass').click();
+		const name = grid().getByRole('textbox', { name: 'Name' });
+		await name.fill('Deep');
+		devicePeqStore.operation = 'read';
+		await userEvent.keyboard('{Enter}');
+		(name.element() as HTMLInputElement).blur();
+		await expect.element(name).toHaveValue('Deep');
+		expect(renameSlot).not.toHaveBeenCalled();
+		// Not a refused name: another operation's error is not said under the grid as its reason.
+		devicePeqStore.setStatus('The read failed.', true);
+		await expect.element(page.getByRole('alert')).not.toBeInTheDocument();
+
+		devicePeqStore.operation = null;
+		(name.element() as HTMLInputElement).focus();
+		await userEvent.keyboard('{Enter}');
+		await vi.waitFor(() => expect(renameSlot).toHaveBeenCalledWith(0, 'Deep'));
 	});
 
 	it('adds no preset to a full device', async () => {

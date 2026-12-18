@@ -69,7 +69,7 @@ describe('every operation says its result', () => {
 describe('switching to a value Device EQ does not offer', () => {
 	afterEach(() => devicePeqStore.forget());
 
-	function withPresets() {
+	function withPresets(playing = 1) {
 		const slots = [
 			{ id: 1, name: 'One', writable: true },
 			{ id: 2, name: 'Two', writable: true }
@@ -78,7 +78,7 @@ describe('switching to a value Device EQ does not offer', () => {
 			canEnable: true,
 			slots
 		});
-		devicePeqStore.setConnected(conn, 1, true);
+		devicePeqStore.setConnected(conn, playing, true);
 		devicePeqStore.writeConsent = true;
 		return vi.spyOn(conn.device, 'setEnabled');
 	}
@@ -99,6 +99,15 @@ describe('switching to a value Device EQ does not offer', () => {
 		await devicePeqService.switchTo('off');
 		await devicePeqService.switchTo('on');
 		expect(setEnabled.mock.calls).toEqual([[true, 2], [false], [true, 2]]);
+	});
+
+	it("turns the EQ back on where it was on a preset the device doesn't list", async () => {
+		const setEnabled = withPresets(7);
+		expect(devicePeqStore.selection).toBe('other');
+		await devicePeqService.switchTo('off');
+		await devicePeqService.switchTo('on');
+		// No preset named: the first listed one isn't loaded over the built-in one.
+		expect(setEnabled.mock.calls).toEqual([[false], [true, undefined]]);
 	});
 
 	/** A device with presets and no EQ switch: Device EQ only picks what Read and Write reach. */

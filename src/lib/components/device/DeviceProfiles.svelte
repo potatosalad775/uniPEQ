@@ -72,7 +72,16 @@
 	let newName = $state('');
 	/** The name the device refused: said under the grid, and not sent again by leaving the field. */
 	let refused = $state<string | null>(null);
-	let sending = false;
+	/**
+	 * A rename on its way to the device. Leaving the field sends it, and the tap that left it is for
+	 * another cell: the editor stays live meanwhile, and what that tap asks waits for the rename.
+	 */
+	let sending = $state<Promise<void> | null>(null);
+	const locked = $derived(busy && sending === null);
+	const afterRename = async (act: () => unknown) => {
+		await sending;
+		act();
+	};
 
 	const room = $derived(devicePeqStore.slotRoom);
 	const count = $derived(devicePeqStore.slots.length);
@@ -109,18 +118,27 @@
 			renaming = null;
 			return;
 		}
-		sending = true;
-		const taken = await devicePeqService.renamePreset(preset.id, name);
-		sending = false;
+		// The device is busy with something else: the name waits in its field, it isn't refused.
+		if (devicePeqStore.isBusy) return;
+		const sent = devicePeqService.renamePreset(preset.id, name);
+		sending = sent.then(() => {});
+		const taken = await sent;
+		sending = null;
 		refused = taken ? null : name;
-		if (taken && renaming === preset) renaming = null;
+		if (taken) {
+			if (renaming === preset) renaming = null;
+		} else if (renaming !== preset) {
+			// Another name was opened meanwhile: the refused one is back in its field with the reason.
+			renaming = preset;
+			newName = name;
+		}
 	}
 
 	function remove() {
 		if (!deleting) return;
 		const { id: slot } = deleting;
 		deleting = null;
-		void devicePeqService.deletePreset(slot);
+		void afterRename(() => devicePeqService.deletePreset(slot));
 	}
 
 	/** The field takes the focus with its name selected, as a rename does anywhere. */
@@ -146,8 +164,10 @@
 				<Switch
 					id="{id}-eq"
 					size="sm"
-					bind:checked={() => !off, (on) => void devicePeqService.switchTo(on ? 'on' : 'off')}
-					disabled={busy}
+					bind:checked={
+						() => !off, (on) => void afterRename(() => devicePeqService.switchTo(on ? 'on' : 'off'))
+					}
+					disabled={locked}
 				/>
 			</label>
 			{#if off && resume}
@@ -241,7 +261,7 @@
 							type="button"
 							title={m.device_peq_presets_rename({ name: preset.name })}
 							aria-label={m.device_peq_presets_rename({ name: preset.name })}
-							disabled={busy}
+							disabled={locked}
 							class="flex min-h-11 w-full min-w-0 cursor-text items-center justify-center rounded-md border border-dashed px-1.5 py-1 text-center text-xs font-medium hover:bg-base-content/5 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none active:bg-base-content/10 disabled:cursor-not-allowed disabled:opacity-50 touch:text-sm
 							{on ? 'border-primary text-primary' : 'border-base-content/40'}"
 							onclick={() => startRename(preset)}
@@ -254,7 +274,7 @@
 								type="button"
 								title={m.device_peq_presets_delete({ name: preset.name })}
 								aria-label={m.device_peq_presets_delete({ name: preset.name })}
-								disabled={busy}
+								disabled={locked}
 								class="absolute -top-1.5 -right-1.5 flex size-5 cursor-pointer items-center justify-center rounded-full bg-error text-error-content after:absolute after:-inset-1 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 touch:size-6 touch:after:-inset-2"
 								onclick={() => (deleting = preset)}
 							>
@@ -268,9 +288,9 @@
 				<button
 					type="button"
 					title={full ? m.device_peq_presets_full() : m.device_peq_presets_new()}
-					disabled={busy || full}
+					disabled={locked || full}
 					class="flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md border border-dashed border-primary/60 px-1.5 py-1 text-center text-xs font-medium text-primary hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none active:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50 touch:text-sm"
-					onclick={() => void devicePeqService.createPreset()}
+					onclick={() => void afterRename(() => devicePeqService.createPreset())}
 				>
 					<Plus class="size-4 shrink-0" aria-hidden="true" />
 					<span class="line-clamp-2 wrap-anywhere">{m.device_peq_presets_new()}</span>

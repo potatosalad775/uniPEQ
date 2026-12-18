@@ -339,11 +339,15 @@ class DevicePeqStore {
 
 	/**
 	 * The preset the EQ comes back on, turned on again: none for an EQ on no preset, which comes
-	 * back as it was (a preset named would be loaded over it); else the target, which stays where
-	 * it was while the EQ is off; else the first listed.
+	 * back as it was (a preset named would be loaded over it), and for a preset the device doesn't
+	 * list (a built-in one: the target is the first listed then, which is not where it was); else
+	 * the target, which stays where it was while the EQ is off; else the first listed.
 	 */
 	get resumeSlot(): number | undefined {
 		if (this.unsaved) return undefined;
+		const d = this.deviceSlot;
+		if (typeof d === 'number' && this.slots.length > 0 && !this.#listed(d) && d !== this.bypass?.id)
+			return undefined;
 		return this.activeSlot ?? this.slots[0]?.id;
 	}
 
