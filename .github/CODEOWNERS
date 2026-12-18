@@ -32,6 +32,7 @@
 /tsconfig.json                   @potatosalad775
 /.prettierrc                     @potatosalad775
 /.prettierignore                 @potatosalad775
+/src/acceptance/                 @potatosalad775
 /src/conventions.spec.ts         @potatosalad775
 /src/test-setup.client.ts        @potatosalad775
 
