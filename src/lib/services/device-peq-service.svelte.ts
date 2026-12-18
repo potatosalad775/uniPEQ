@@ -1139,22 +1139,44 @@ class DevicePeqService {
 		// The device may go over to another preset: as audible as a write.
 		if (this.#ask(() => this.deletePreset(id))) return;
 		const remove = conn.device.deleteSlot.bind(conn.device);
-		const retargeted = await this.#operate(
+		// The delete done, the ids after it have moved whatever fails next.
+		let gone = false;
+		let settled = false;
+		/** The store takes the delete: true when the target is another preset now. */
+		const settle = (slots: Slot[], now: Awaited<ReturnType<typeof playing>>) => {
+			settled = true;
+			return devicePeqStore.deleted(slot.id, slots, now.slot, now.enabled);
+		};
+		let recovered: boolean | undefined;
+		const done = await this.#operate(
 			'preset',
 			async () => {
 				await remove(slot.id);
+				gone = true;
 				const slots = await conn.device.slots!();
 				const now = await playing(conn);
 				if (devicePeqStore.connection !== conn) return false;
-				const moved = devicePeqStore.deleted(slot.id, [...slots], now.slot, now.enabled);
+				const moved = settle([...slots], now);
 				logger.info(`deleted preset ${slot.id} "${slot.name}", the device is on ${now.slot}`);
 				devicePeqStore.setStatus(m.device_peq_presets_deleted({ name: slot.name }));
 				// On another preset now, the EQ's settings may be that one's.
 				if (moved) await this.#readEqControls(conn);
 				return moved;
 			},
-			(e) => this.#presetFailed(e, conn)
+			async (e) => {
+				if (!gone || settled) return this.#presetFailed(e, conn);
+				// Deleted, but the list after it wasn't read: a list read now is the one after the
+				// delete, so the target moves with it as it would have (a plain relist would leave it
+				// on an id that is another preset's now).
+				this.fail(e, 'preset');
+				hapticError();
+				if (devicePeqStore.needsReconnect) return;
+				const slots = await listed(conn);
+				const now = await playing(conn);
+				if (slots && devicePeqStore.connection === conn) recovered = settle(slots, now);
+			}
 		);
+		const retargeted = done ?? recovered;
 		if (retargeted && !devicePeqStore.hasUnwritten) await this.read(true);
 		else if (retargeted !== undefined) this.#resumePending();
 	}

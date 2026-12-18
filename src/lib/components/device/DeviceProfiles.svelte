@@ -102,7 +102,9 @@
 		const preset = renaming;
 		if (!preset || sending) return;
 		const name = newName.trim();
-		if (!name || name === preset.name || (leaving && name === refused)) {
+		// A refused name stays in its field with the reason, to be put right: leaving doesn't send it again.
+		if (leaving && name === refused) return;
+		if (!name || name === preset.name) {
 			renaming = null;
 			return;
 		}

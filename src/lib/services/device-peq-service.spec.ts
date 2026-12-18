@@ -399,6 +399,19 @@ describe('devicePeqService on a device that keeps a list of presets', () => {
 		expect(eqStore.filters).toHaveLength(2);
 	});
 
+	it('keeps the target on its own preset when the list read after a delete fails once', async () => {
+		const { conn } = await listDevice(['Bass', 'Airy', 'Warm'], { stays: true });
+		await devicePeqService.switchTo('p2');
+		const slots = conn.device.slots!.bind(conn.device);
+		conn.device.slots = vi.fn(slots).mockRejectedValueOnce(new Error('timeout'));
+		await devicePeqService.deletePreset(0);
+		expect(devicePeqStore.statusIsError).toBe(true);
+		expect(names()).toEqual(['Airy', 'Warm']);
+		// 'Warm' is preset 1 now: not preset 2, which is gone.
+		expect(devicePeqStore.activeSlot).toBe(1);
+		expect(devicePeqStore.resumeSlot).toBe(1);
+	});
+
 	it("leaves the device's last preset alone", async () => {
 		const { held } = await listDevice(['Only']);
 		await devicePeqService.deletePreset(0);

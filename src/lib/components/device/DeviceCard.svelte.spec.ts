@@ -498,6 +498,11 @@ describe('DeviceCard with a device that edits its presets', () => {
 		await expect.element(page.getByRole('alert')).toMatchTextContent(/store that name/);
 		await expect.element(name).toHaveValue('a name far too long');
 		expect(devicePeqStore.slots.map((s) => s.name)).toEqual(['Bass', 'Airy', 'Warm']);
+
+		// Leaving the field neither sends the name again nor throws it away.
+		(name.element() as HTMLInputElement).blur();
+		await expect.element(name).toHaveValue('a name far too long');
+		expect(renameSlot).toHaveBeenCalledOnce();
 	});
 
 	it('adds no preset to a full device', async () => {
