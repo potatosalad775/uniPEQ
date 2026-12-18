@@ -1,7 +1,8 @@
 name: CI
 
-# Every push to main and every pull request: type check, lint, tests and a release web build, plus
-# a debug APK so a Kotlin break in native/device-io or android/ shows up before a release does.
+# Every push to main and every pull request: scripts/check.sh (type check, lint, tests and a release
+# web build), plus a debug APK so a Kotlin break in native/device-io or android/ shows up before a
+# release does.
 
 on:
   push:
@@ -46,10 +47,9 @@ jobs:
       - if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
-      - run: npm run check
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
+      # Type check, lint, specs and the web build: the same file the cloud session's Stop hook runs,
+      # so what passes there passes here.
+      - run: bash scripts/check.sh
 
   android:
     runs-on: ubuntu-latest
