@@ -205,7 +205,7 @@ jobs:
           packageName: kr.potatosalad775.unipeq
           releaseFiles: out/uniPEQ-${{ needs.version.outputs.version }}.aab
           releaseName: ${{ needs.version.outputs.version }}
-          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          tracks: ${{ vars.PLAY_TRACK || 'internal' }}
           status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
           whatsNewDirectory: ${{ steps.notes.outputs.dir }}
 
