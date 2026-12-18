@@ -108,7 +108,7 @@
 	"device_peq_status_eq": "Now editing {eq}",
 	"device_peq_status_eq_gone": "{eq} isn't available in the device's current mode, so this is {own}.",
 	"device_peq_status_written": "Wrote {count} band(s) to the device",
-	"device_peq_status_written_off": "Wrote {count} band(s). The device's EQ is off: pick a preset to hear them.",
+	"device_peq_status_written_off": "Wrote {count} band(s). The device's EQ is off: turn it on to hear them.",
 	"device_peq_status_saved_reconnect": "Saved. The device restarts after saving; reconnect to carry on.",
 	"device_peq_status_saved_reconnecting": "Saved. The device restarts after saving; reconnecting…",
 	"device_peq_status_saved_reconnected": "Wrote {count} band(s). The device restarted to save and is connected again.",

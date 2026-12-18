@@ -140,9 +140,11 @@ describe('DeviceCard', () => {
 		await eqSwitch().click();
 		await vi.waitFor(() => expect(conn.device.setEnabled).toHaveBeenCalledWith(false));
 		expect(devicePeqStore.selection).toBe('off');
-		// Off, the grid keeps the preset the EQ comes back on, and the switch goes back to it.
+		// Off, the grid names the preset the EQ comes back on, and the switch goes back to it.
 		await expect.element(page.getByText(/Turning it on goes back to USER1/)).toBeVisible();
 		await expect.element(profile('USER1')).toHaveAttribute('aria-pressed', 'false');
+		// Off, no preset is picked: the switch is the one way back on.
+		await expect.element(profile('USER1')).toBeDisabled();
 		await eqSwitch().click();
 		await vi.waitFor(() => expect(conn.device.setEnabled).toHaveBeenCalledWith(true, 4));
 		await expect.element(profile('USER1')).toHaveAttribute('aria-pressed', 'true');

@@ -5,8 +5,9 @@
 	switches the device to it and reads it.
 
 	Where the device can turn its EQ off, that is a switch over the section's heading, not one more
-	cell: off is no profile, and the heading stays right on its grid. While it is off the grid dims and keeps the preset the EQ comes back on marked, and a
-	line names it; picking any preset turns the EQ on with it. Where the device is somewhere that
+	cell: off is no profile, and the heading stays right on its grid. While it is off the grid is
+	disabled (the switch is the one way back on), with the preset the EQ comes back on still marked,
+	and a line names it. Where the device is somewhere that
 	can't be picked (a preset it doesn't list, an EQ on no preset), a line says so.
 
 	A device that edits its own presets has Edit in the heading, which turns the grid itself into
@@ -189,11 +190,7 @@
 			</p>
 		{/if}
 
-		<div
-			role="group"
-			aria-label={deviceEqChoices.label}
-			class="grid grid-cols-3 gap-1.5 {off && !editing ? 'opacity-60' : ''}"
-		>
+		<div role="group" aria-label={deviceEqChoices.label} class="grid grid-cols-3 gap-1.5">
 			{#each presets as choice (choice.value)}
 				{@const preset = choice.preset!}
 				{@const on = choice.value === marked}
@@ -203,7 +200,7 @@
 						type="button"
 						aria-pressed={on && !off}
 						title={choice.label}
-						disabled={busy}
+						disabled={busy || (off && hasSwitch)}
 						class="flex min-h-11 min-w-0 cursor-pointer items-center justify-center rounded-md border px-1.5 py-1 text-center text-xs font-medium focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 touch:text-sm
 						{on
 							? 'border-primary bg-primary text-primary-content'
