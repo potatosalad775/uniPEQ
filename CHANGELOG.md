@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v1.5.0 [2026-12-18]
+- Redesigned the app. The band editor now sits on the EQ screen with a value wheel for gain, frequency and Q, and larger screens get a sidebar for the device and its presets.
+- On devices that store presets, you can now rename, delete and add them right in the preset grid.
+- Added support for more Walkplay devices.
+- Fixed bugs and improved stability.
+
 ## v1.4.7 [2026-12-15]
 - Added experimental support for Fosi Audio C1, C3, ZH1, ZH3.
 - Fixed bugs and improved stability.
