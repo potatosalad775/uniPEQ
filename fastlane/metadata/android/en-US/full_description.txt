@@ -3,7 +3,7 @@ Set your EQ once and take it everywhere. uniPEQ edits the parametric EQ stored i
 uniPEQ needs a compatible USB device with a built-in EQ. It doesn't process audio on your phone, so it won't change the sound on its own. No device yet? Try the editor with the built-in demo device.
 
 COMPATIBLE DEVICES
-More than 90 DACs, dongles and IEMs from CrinEar, FiiO, Moondrop, Tanchjim, Kiwi Ears and more, including Walkplay-based dongles. Connect over USB-C or an OTG adapter. Bluetooth is not supported yet.
+More than 130 DACs, dongles and IEMs from CrinEar, FiiO, Moondrop, Tanchjim, Kiwi Ears and more, including Walkplay-based dongles. Connect over USB-C or an OTG adapter. Bluetooth is not supported yet.
 Device missing or showing the wrong limits? Report it to the open eqcaps database, linked from the app.
 
 SHAPE YOUR SOUND
