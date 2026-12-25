@@ -26,6 +26,7 @@ npm run dev                        # http://localhost:5173
 | `npm test` | Unit specs (Node) and component specs (`*.svelte.spec.ts`, Chromium); `npm run test:unit` watches |
 | `npm run check` | Paraglide compile, `svelte-kit sync`, `svelte-check` |
 | `npm run lint` | Prettier check and ESLint; `npm run format` fixes formatting |
+| `npm run lint:fast` | Cached lint for iterating; it can miss errors in files you did not edit, so run `lint` before a commit |
 | `npm run build` | Release web build into `dist/`; `-- --mode debug` keeps the debug-only UI |
 
 Before a pull request: `bash scripts/check.sh`, which runs `check`, `lint`, `test` and `build` in
