@@ -15,7 +15,7 @@
 
 <div role="status" aria-live="polite" class="flex w-full justify-center empty:hidden">
 	{#if updateStore.current}
-		{@const update = updateStore.current}
+		{const update = $derived(updateStore.current)}
 		<div
 			transition:fade={{ duration: 150 }}
 			class="pointer-events-auto flex max-w-md items-center gap-2 rounded-lg bg-neutral py-1.5 pr-1.5 pl-3 text-sm text-neutral-content shadow-lg"

@@ -524,6 +524,8 @@ describe('DeviceCard with a device that edits its presets', () => {
 		(renameOf('Airy').element() as HTMLButtonElement).click();
 		await vi.waitFor(() => expect(renameSlot).toHaveBeenCalledWith(0, 'Deep'));
 		await expect.element(grid().getByRole('textbox', { name: 'Name' })).toHaveValue('Airy');
+		// The rename ends here, not in the next test, where it would clear that one's busy state.
+		await vi.waitFor(() => expect(devicePeqStore.isBusy).toBe(false));
 	});
 
 	it('keeps a name typed while the device is busy, and calls nothing refused', async () => {
