@@ -26,13 +26,14 @@ It reads the EQ stored on the device, lets you change it on a graph, and writes 
 
 <!-- Generated from src/lib/data/eqcaps-bundle.json by `npm run data:snapshot`. Edit scripts/readme-devices.ts, not this block. -->
 
-uniPEQ works with **139 USB devices from 20 brands**, plus 24 Walkplay device groups that each cover many dongles sold under other names.
+uniPEQ works with **145 USB devices from 21 brands**, plus 24 Walkplay device groups that each cover many dongles sold under other names.
 
 <details>
 <summary>All supported devices</summary>
 
 | Brand | Models |
 | --- | --- |
+| AZLA | AIM, JYP, SMART DAC, THREE STARS Earphones, USB DAC-A500 |
 | BGVP | MX1 |
 | CrinEar | Protocol Max, Protocol Micro |
 | ddHiFi | BLUE ROSE, DSP Cable, DSP IEM, HiFi DSP Audio with PD |
@@ -42,7 +43,7 @@ uniPEQ works with **139 USB devices from 20 brands**, plus 24 Walkplay device gr
 | Fosi Audio | C1, C3, DS3, ZH1, ZH3 |
 | JadeAudio | JA11, JIEZI, JK13, ROO, Trustblu |
 | JCally | KT02H20 |
-| Kiwi Ears | AD1, AD1 Pro, Allegro BAL, Allegro Mini, Allegro Nano, Allegro Pro, Belle, Chorus, Coda, KT-0211L USB DAC, S-Link, S-Link (Type-C 0.78 Mic), Stardust, USB D1 |
+| Kiwi Ears | AD1, AD1 Pro, Allegro BAL, Allegro Mini, Allegro Nano, Allegro Pro, Belle, Chorus, Coda, KT-0211L USB DAC, S-Link, S-Link (Type-C 0.78 Mic), SpaceTouch USB Audio, Stardust, USB D1 |
 | Letshuoer | DT04 |
 | Moondrop | AG Rays, CDSP, Chu 2 DSP, Dawn Pro 2, Deco Audio System, DHA15, E.S. combo, Echo A, ECHO-B, Echo-BP, FreeDSP, FreeDSP Mini, FreeDSP Pro, Gaming Maestro, GM01 Pro, HiFi with PD, INN Deco75-DH Audio, Marigold, MD-QT-042, MM3A, Moonriver 3, Old Fashioned, POSITION, Quark2, Rays |
 | NiceHCK | 10th Anniversary Edition, Octave, PureAural, StringSnow, Tears |
@@ -57,7 +58,7 @@ uniPEQ works with **139 USB devices from 20 brands**, plus 24 Walkplay device gr
 
 </details>
 
-<sub>Device list from eqcaps data of 2026-12-18.</sub>
+<sub>Device list from eqcaps data of 2026-12-26.</sub>
 
 <!-- devices:end -->
 
