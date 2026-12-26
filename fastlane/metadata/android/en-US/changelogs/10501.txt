@@ -1,0 +1,3 @@
+- Added experimental support for AZLA devices.
+- Added support for more Walkplay devices.
+- Fixed bugs and improved stability.
