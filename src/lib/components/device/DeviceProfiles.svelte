@@ -212,10 +212,10 @@
 
 		<div role="group" aria-label={deviceEqChoices.label} class="grid grid-cols-3 gap-1.5">
 			{#each presets as choice (choice.value)}
-				{@const preset = choice.preset!}
-				{@const on = choice.value === marked}
+				{const preset = $derived(choice.preset!)}
+				{const on = $derived(choice.value === marked)}
 				{#if !editing}
-					{@const readOnly = !writable.has(preset.id)}
+					{const readOnly = $derived(!writable.has(preset.id))}
 					<button
 						type="button"
 						aria-pressed={on && !off}

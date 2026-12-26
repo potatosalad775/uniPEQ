@@ -80,13 +80,13 @@
 </script>
 
 {#each controls as control (control.id)}
-	{@const label = controlLabel(control)}
-	{@const choices = rangeChoices(control)}
+	{const label = $derived(controlLabel(control))}
+	{const choices = $derived(rangeChoices(control))}
 	{#if balance && control === balance.right}
 		<!-- Shown with the left channel's. -->
 	{:else if balance && control === balance.left}
-		{@const name = m.device_control_balance()}
-		{@const shown = held?.id === 'balance' ? held.value : balanceValue(balance, values)}
+		{const name = $derived(m.device_control_balance())}
+		{const shown = $derived(held?.id === 'balance' ? held.value : balanceValue(balance, values))}
 		<ListRow label={name} {disabled}>
 			{#snippet trailing()}
 				<span class="tabular-nums">{balanceLabel(balance, shown)}</span>
@@ -116,11 +116,13 @@
 			{/snippet}
 		</ListRow>
 	{:else if control.kind === 'choice'}
-		{@const options = (control.values ?? []).map((v) => ({
-			value: String(v.value),
-			label: v.name
-		}))}
-		{@const shape = choiceShape(options)}
+		{const options = $derived(
+			(control.values ?? []).map((v) => ({
+				value: String(v.value),
+				label: v.name
+			}))
+		)}
+		{const shape = $derived(choiceShape(options))}
 		{#if shape === 'segments'}
 			<ListRow {label} description={hint(control)} {disabled}>
 				{#snippet trailing()}
@@ -200,8 +202,8 @@
 			{/snippet}
 		</ListRow>
 	{:else if control.range}
-		{@const range = control.range}
-		{@const shown = held?.id === control.id ? held.value : current(control)}
+		{const range = $derived(control.range)}
+		{const shown = $derived(held?.id === control.id ? held.value : current(control))}
 		<ListRow {label} description={hint(control)} {disabled}>
 			{#snippet trailing()}
 				<span class="tabular-nums">{controlValueLabel(control, shown)}</span>

@@ -59,7 +59,7 @@
 <div class="flex flex-col gap-2">
 	<div role="radiogroup" aria-label={label} class="flex gap-1.5">
 		{#each fields as f (f.field)}
-			{@const on = f === spec}
+			{const on = $derived(f === spec)}
 			{#if on && editing}
 				<div class="{tab} flex-[1.5] bg-base-200">
 					<label for="{id}-box" class="max-w-full truncate text-xs text-base-content/70">

@@ -144,7 +144,7 @@
 				</thead>
 				<tbody bind:this={body}>
 					{#if hasPreamp}
-						{@const on = target === 'preamp'}
+						{const on = $derived(target === 'preamp')}
 						<tr
 							tabindex={on || target === null ? 0 : -1}
 							aria-selected={on}
@@ -179,8 +179,8 @@
 						</tr>
 					{/if}
 					{#each eqStore.filters as filter, i (i)}
-						{@const on = target === i}
-						{@const quiet = isUnused(i)}
+						{const on = $derived(target === i)}
+						{const quiet = $derived(isUnused(i))}
 						<tr
 							tabindex={on || (target === null && !hasPreamp && i === 0) ? 0 : -1}
 							aria-selected={on}

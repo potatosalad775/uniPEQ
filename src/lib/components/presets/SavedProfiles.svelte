@@ -202,8 +202,8 @@
 	{:else}
 		<ul class="-mx-2 flex flex-col" aria-label={m.presets_list_label()}>
 			{#each shown as entry (entry.id)}
-				{@const fit = fits[entry.id]}
-				{@const current = presetStore.current === entry.id}
+				{const fit = $derived(fits[entry.id])}
+				{const current = $derived(presetStore.current === entry.id)}
 				<li
 					class="relative flex items-center rounded-lg pr-1 has-[[data-row]:enabled:active]:bg-base-content/10 [@media(hover:hover)]:has-[[data-row]:enabled:hover]:bg-base-content/5
 						{current ? 'bg-primary/10' : ''}"
@@ -233,7 +233,7 @@
 								<Badge>{tag}</Badge>
 							{/each}
 							{#if fit}
-								{@const badge = fitBadge(fit)}
+								{const badge = $derived(fitBadge(fit))}
 								<Badge tone={badge.tone}>{badge.text}</Badge>
 							{/if}
 						</span>

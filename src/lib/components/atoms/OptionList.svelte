@@ -56,7 +56,7 @@
 	{onkeydown}
 >
 	{#each options as option, i (option.value)}
-		{@const checked = option.value === value}
+		{const checked = $derived(option.value === value)}
 		<button
 			type="button"
 			role="radio"

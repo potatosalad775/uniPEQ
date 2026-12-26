@@ -48,7 +48,7 @@
 		class="-ml-4 flex min-w-0 flex-1 scroll-pr-4 scrollbar-none gap-1.5 overflow-x-auto overscroll-x-contain mask-r-from-[calc(100%-1rem)] py-0.5 pr-4 pl-4"
 	>
 		{#if hasPreamp}
-			{@const on = target === 'preamp'}
+			{const on = $derived(target === 'preamp')}
 			<button
 				type="button"
 				aria-pressed={on}
@@ -69,8 +69,8 @@
 			</button>
 		{/if}
 		{#each eqStore.filters as filter, i (i)}
-			{@const on = target === i}
-			{@const gain = usesGain(filter.type) ? formatSigned(filter.gain) : filter.type}
+			{const on = $derived(target === i)}
+			{const gain = $derived(usesGain(filter.type) ? formatSigned(filter.gain) : filter.type)}
 			<button
 				type="button"
 				aria-pressed={on}

@@ -398,12 +398,13 @@
 			</g>
 
 			{#each filters as f, i (i)}
-				{@const x = xOf(f.freq, plot)}
-				{@const y = yOf(nodeDb(f), plot)}
-				{@const isSelected = i === selected}
-				{@const violation = eqConstraintStore.violations[i]}
-				{@const flagged =
-					!!violation && (violation.type || violation.freq || violation.q || violation.gain)}
+				{const x = $derived(xOf(f.freq, plot))}
+				{const y = $derived(yOf(nodeDb(f), plot))}
+				{const isSelected = $derived(i === selected)}
+				{const violation = $derived(eqConstraintStore.violations[i])}
+				{const flagged = $derived(
+					!!violation && (violation.type || violation.freq || violation.q || violation.gain)
+				)}
 				<g
 					data-band={i}
 					role="button"

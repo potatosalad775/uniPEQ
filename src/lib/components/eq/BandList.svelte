@@ -50,8 +50,8 @@
 	{:else}
 		<ul class="flex flex-col" aria-label={m.bands_label()}>
 			{#each eqStore.filters as filter, i (i)}
-				{@const isSelected = eqStore.selected === i}
-				{@const off = isPastMaxBands(i, profile)}
+				{const isSelected = $derived(eqStore.selected === i)}
+				{const off = $derived(isPastMaxBands(i, profile))}
 				<li class="group {isSelected ? 'bg-primary/8' : ''}">
 					<button
 						type="button"
