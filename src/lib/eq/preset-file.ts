@@ -209,7 +209,7 @@ export function importPreset(text: string, fileName: string): ImportedPreset {
 		return { preset: { ...preset, id: crypto.randomUUID() }, dropped, skipped: 0 };
 	}
 	const apo = parseApo(text);
-	if (apo.filters.length === 0) {
+	if (apo.filters.length === 0 && !apo.right?.filters.length) {
 		throw new PresetError(
 			apo.skipped > 0 ? 'empty' : 'not-a-preset',
 			'no filters this app can use'
@@ -218,7 +218,10 @@ export function importPreset(text: string, fileName: string): ImportedPreset {
 	const preset = createPreset({
 		name: fileName.replace(/\.(txt|json)$/i, '') || 'Imported',
 		filters: apo.filters,
-		pregain: apo.preamp ?? 'auto'
+		pregain: apo.preamp ?? 'auto',
+		...(apo.right
+			? { right: { filters: apo.right.filters, pregain: apo.right.preamp ?? 'auto' } }
+			: {})
 	});
 	return { preset, dropped: 0, skipped: apo.skipped };
 }

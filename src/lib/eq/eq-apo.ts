@@ -1,7 +1,7 @@
 // Adapted from modernGraphTool src/lib/utils/eq-apo.ts @ 23ddc4dd: every eqcaps type (APO's own
-// codes), Q from `BW Oct`, `Preamp:` kept (a preset carries its pregain), and one-ear sections
-// skipped and counted: an imported preset is one list for both channels.
-import type { EqFilter, FilterType } from './model';
+// codes), Q from `BW Oct`, `Preamp:` kept (a preset carries its pregain), and one-ear
+// sections read into a list per channel.
+import { eqFiltersEqual, type Channel, type EqFilter, type FilterType } from './model';
 
 /**
  * Equalizer APO parametric-config text, parse and emit. The dialect AutoEq's `ParametricEQ.txt`,
@@ -42,13 +42,22 @@ const BUTTERWORTH_Q = 0.707;
 
 const GAINLESS = new Set<FilterType>(['LPQ', 'HPQ', 'BP', 'NO', 'AP']);
 
-export interface ApoImport {
+export interface ApoChannel {
 	filters: EqFilter[];
-	/** The sum of the `Preamp:` lines (APO adds them up), or null when there are none. */
-	preamp: number | null;
 	/**
-	 * `Filter` lines left out: a type with no eqcaps code (or a slope variant such as `LS 6dB`), a
-	 * line missing a value, or a band in a left- or right-only `Channel:` section.
+	 * The sum of the channel's `Preamp:` lines (APO adds them up), or null when the file has none
+	 * at all. A channel without one in a file that has one for the other plays at 0 dB.
+	 */
+	preamp: number | null;
+}
+
+/** Both channels' EQ, or with `right`, the left channel's here and the right one's apart. */
+export interface ApoImport extends ApoChannel {
+	/** Only when the file's `Channel:` sections make the right channel differ from the left. */
+	right?: ApoChannel;
+	/**
+	 * `Filter` lines left out: a type with no eqcaps code (or a slope variant such as `LS 6dB`), or
+	 * a line missing a value.
 	 */
 	skipped: number;
 }
@@ -67,29 +76,34 @@ function qFromOctaves(n: number): number {
 	return Math.round((Math.sqrt(p) / (p - 1)) * 10000) / 10000;
 }
 
+const BOTH: readonly Channel[] = ['left', 'right'];
+
 /**
- * Whether a `Channel:` directive scopes the lines after it to one ear only. `ALL`, both ears, or
- * anything unrecognised count as shared, rather than dropping the filters that follow.
+ * The channels a `Channel:` directive scopes the lines after it to. `ALL`, both ears, or anything
+ * unrecognised count as both, rather than dropping the filters that follow.
  */
-function isOneEar(value: string): boolean {
+function channelsOf(value: string): readonly Channel[] {
 	const tokens = value
 		.trim()
 		.toUpperCase()
 		.split(/[\s,]+/)
 		.filter(Boolean);
-	if (tokens.includes('ALL')) return false;
-	return tokens.includes('L') !== tokens.includes('R');
+	const left = tokens.includes('L');
+	if (tokens.includes('ALL') || left === tokens.includes('R')) return BOTH;
+	return left ? ['left'] : ['right'];
 }
 
 /**
  * Parse an Equalizer APO parametric config. Lines that aren't `Preamp`, `Channel` or `Filter`
  * (comments, `Include:`, `Convolution:`) are ignored, so a full config still yields its filters.
+ * A line outside any `Channel:` section, or in one for both ears, goes to both channels.
  */
 export function parseApo(text: string): ApoImport {
-	const filters: EqFilter[] = [];
-	let preamp: number | null = null;
+	const filters: Record<Channel, EqFilter[]> = { left: [], right: [] };
+	const preamp: Record<Channel, number> = { left: 0, right: 0 };
+	let hasPreamp = false;
 	let skipped = 0;
-	let oneEar = false;
+	let scope = BOTH;
 
 	for (const raw of text.split(/\r?\n/)) {
 		const line = raw.trim();
@@ -97,12 +111,13 @@ export function parseApo(text: string): ApoImport {
 
 		const preampMatch = line.match(/^Preamp\s*:\s*([+-]?[\d.]+)\s*dB/i);
 		if (preampMatch) {
-			preamp = (preamp ?? 0) + parseFloat(preampMatch[1]);
+			hasPreamp = true;
+			for (const c of scope) preamp[c] += parseFloat(preampMatch[1]);
 			continue;
 		}
 		const channelMatch = line.match(/^Channel\s*:\s*(.*)$/i);
 		if (channelMatch) {
-			oneEar = isOneEar(channelMatch[1]);
+			scope = channelsOf(channelMatch[1]);
 			continue;
 		}
 		const match = line.match(FILTER_LINE);
@@ -126,14 +141,22 @@ export function parseApo(text: string): ApoImport {
 						? BUTTERWORTH_Q
 						: NaN;
 		const gain = type && GAINLESS.has(type) ? 0 : parseFloat(gainText ?? '');
-		if (oneEar || !type || SLOPE.test(rest) || !(freq > 0) || !(q > 0) || !Number.isFinite(gain)) {
+		if (!type || SLOPE.test(rest) || !(freq > 0) || !(q > 0) || !Number.isFinite(gain)) {
 			skipped++;
 			continue;
 		}
-		filters.push({ type, freq, q, gain });
+		for (const c of scope) filters[c].push({ type, freq, q, gain });
 	}
 
-	return { filters, preamp, skipped };
+	const channel = (c: Channel): ApoChannel => ({
+		filters: filters[c],
+		preamp: hasPreamp ? preamp[c] : null
+	});
+	const same =
+		preamp.left === preamp.right &&
+		filters.left.length === filters.right.length &&
+		filters.left.every((f, i) => eqFiltersEqual(f, filters.right[i]));
+	return { ...channel('left'), ...(same ? {} : { right: channel('right') }), skipped };
 }
 
 const num = (value: number, places: number) => String(+value.toFixed(places));

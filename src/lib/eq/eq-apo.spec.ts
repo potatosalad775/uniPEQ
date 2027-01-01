@@ -77,8 +77,8 @@ describe('parseApo', () => {
 		expect(skipped).toBe(3);
 	});
 
-	it('skips bands pinned to one ear and keeps shared ones', () => {
-		const { filters, skipped } = parseApo(
+	it('reads bands pinned to one ear into that channel, and shared ones into both', () => {
+		const { filters, right, skipped } = parseApo(
 			[
 				'Filter 1: ON PK Fc 100 Hz Gain 1 dB Q 1',
 				'Channel: L',
@@ -91,8 +91,30 @@ describe('parseApo', () => {
 				'Filter 5: ON PK Fc 500 Hz Gain 1 dB Q 1'
 			].join('\n')
 		);
-		expect(filters.map((f) => f.freq)).toEqual([100, 300, 500]);
-		expect(skipped).toBe(2);
+		expect(filters.map((f) => f.freq)).toEqual([100, 200, 300, 500]);
+		expect(right?.filters.map((f) => f.freq)).toEqual([100, 300, 400, 500]);
+		expect(skipped).toBe(0);
+	});
+
+	it('adds a shared preamp to both channels and a one-ear one to its own', () => {
+		const { preamp, right } = parseApo('Preamp: -3 dB\nChannel: R\nPreamp: -1.5 dB');
+		expect(preamp).toBe(-3);
+		expect(right?.preamp).toBe(-4.5);
+	});
+
+	it('leaves a channel without a preamp at 0 dB when the other has one', () => {
+		const { preamp, right } = parseApo('Channel: L\nPreamp: -3 dB');
+		expect(preamp).toBe(-3);
+		expect(right?.preamp).toBe(0);
+	});
+
+	it('gives one list for both when the channel sections come out alike', () => {
+		const band = 'Filter 1: ON PK Fc 100 Hz Gain 1 dB Q 1';
+		expect(parseApo(`Channel: L\n${band}\nChannel: R\n${band}`)).toEqual({
+			filters: [{ type: 'PK', freq: 100, gain: 1, q: 1 }],
+			preamp: null,
+			skipped: 0
+		});
 	});
 
 	it('ignores directives, comments and blank lines, and handles CRLF', () => {

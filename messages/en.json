@@ -204,6 +204,7 @@
 	"presets_exported": "Exported {name}.",
 	"presets_dropped_bands": "{count} band(s) used a filter type this app doesn't have and were left out.",
 	"presets_left_only": "This device has one EQ for both channels, so the preset's left channel was loaded.",
+	"presets_left_empty": "This device has one EQ for both channels, and the preset's left channel has no bands, so none were loaded.",
 	"presets_skipped_lines": "{count} line(s) couldn't be used and were left out.",
 	"presets_error_not_a_preset": "This file isn't a uniPEQ preset or Equalizer APO / AutoEq text.",
 	"presets_error_version": "This preset was made by a newer version of uniPEQ.",

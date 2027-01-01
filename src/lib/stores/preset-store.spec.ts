@@ -200,6 +200,11 @@ describe('PresetStore', () => {
 				'Preamp: -7.0 dB'
 			]);
 			expect(lines.filter((l) => l.startsWith('Filter'))).toHaveLength(4);
+
+			const back = (await store.importText(apo.text, apo.name)).preset;
+			expect(back).toMatchObject({ pregain: -2, filters: saved.filters });
+			// The text holds the worked-out preamp, so Auto comes back as a fixed value.
+			expect(back.right).toEqual({ pregain: -7, filters: saved.right?.filters });
 		});
 
 		it('copies the right channel with a duplicate', async () => {
