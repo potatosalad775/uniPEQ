@@ -56,8 +56,8 @@ export interface ApoImport extends ApoChannel {
 	/** Only when the file's `Channel:` sections make the right channel differ from the left. */
 	right?: ApoChannel;
 	/**
-	 * `Filter` lines left out: a type with no eqcaps code (or a slope variant such as `LS 6dB`), or
-	 * a line missing a value.
+	 * `Filter` lines left out: a type with no eqcaps code (or a slope variant such as `LS 6dB`), a
+	 * line missing a value, or a band for other speakers only (`Channel: C`).
 	 */
 	skipped: number;
 }
@@ -78,9 +78,13 @@ function qFromOctaves(n: number): number {
 
 const BOTH: readonly Channel[] = ['left', 'right'];
 
+/** APO's other speakers, by name or number: on no ear of a stereo device. */
+const OTHER_SPEAKER = /^(?:C|LFE|SUB|RL|RR|RC|SL|SR|[3-8])$/;
+
 /**
- * The channels a `Channel:` directive scopes the lines after it to. `ALL`, both ears, or anything
- * unrecognised count as both, rather than dropping the filters that follow.
+ * The channels a `Channel:` directive scopes the lines after it to, named or numbered (1 is left,
+ * 2 right); none when it names only other speakers. `ALL`, both ears, or anything unrecognised
+ * count as both, rather than dropping the filters that follow.
  */
 function channelsOf(value: string): readonly Channel[] {
 	const tokens = value
@@ -88,10 +92,16 @@ function channelsOf(value: string): readonly Channel[] {
 		.toUpperCase()
 		.split(/[\s,]+/)
 		.filter(Boolean);
-	const left = tokens.includes('L');
-	if (tokens.includes('ALL') || left === tokens.includes('R')) return BOTH;
-	return left ? ['left'] : ['right'];
+	if (tokens.includes('ALL')) return BOTH;
+	const left = tokens.includes('L') || tokens.includes('1');
+	const right = tokens.includes('R') || tokens.includes('2');
+	if (left !== right) return left ? ['left'] : ['right'];
+	const othersOnly = !left && tokens.length > 0 && tokens.every((t) => OTHER_SPEAKER.test(t));
+	return othersOnly ? [] : BOTH;
 }
+
+const byValue = (a: EqFilter, b: EqFilter) =>
+	a.type.localeCompare(b.type) || a.freq - b.freq || a.q - b.q || a.gain - b.gain;
 
 /**
  * Parse an Equalizer APO parametric config. Lines that aren't `Preamp`, `Channel` or `Filter`
@@ -111,7 +121,7 @@ export function parseApo(text: string): ApoImport {
 
 		const preampMatch = line.match(/^Preamp\s*:\s*([+-]?[\d.]+)\s*dB/i);
 		if (preampMatch) {
-			hasPreamp = true;
+			if (scope.length > 0) hasPreamp = true;
 			for (const c of scope) preamp[c] += parseFloat(preampMatch[1]);
 			continue;
 		}
@@ -141,7 +151,14 @@ export function parseApo(text: string): ApoImport {
 						? BUTTERWORTH_Q
 						: NaN;
 		const gain = type && GAINLESS.has(type) ? 0 : parseFloat(gainText ?? '');
-		if (!type || SLOPE.test(rest) || !(freq > 0) || !(q > 0) || !Number.isFinite(gain)) {
+		if (
+			!scope.length ||
+			!type ||
+			SLOPE.test(rest) ||
+			!(freq > 0) ||
+			!(q > 0) ||
+			!Number.isFinite(gain)
+		) {
 			skipped++;
 			continue;
 		}
@@ -152,10 +169,12 @@ export function parseApo(text: string): ApoImport {
 		filters: filters[c],
 		preamp: hasPreamp ? preamp[c] : null
 	});
+	// Bands in another order sound the same.
+	const [left, right] = BOTH.map((c) => filters[c].toSorted(byValue));
 	const same =
 		preamp.left === preamp.right &&
-		filters.left.length === filters.right.length &&
-		filters.left.every((f, i) => eqFiltersEqual(f, filters.right[i]));
+		left.length === right.length &&
+		left.every((f, i) => eqFiltersEqual(f, right[i]));
 	return { ...channel('left'), ...(same ? {} : { right: channel('right') }), skipped };
 }
 

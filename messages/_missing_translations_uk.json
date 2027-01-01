@@ -11,7 +11,7 @@
 		"A maintainer then runs 'npm run i18n:apply' to merge this file into messages/uk.json.",
 		"Anything still missing afterwards simply renders in en at runtime.",
 		"",
-		"Plurals — uk uses the forms: one, few, many, other. \"other\" is required.",
+		"Plurals — uk uses the forms: few, many, one, other. \"other\" is required.",
 		"Whole sentence: \"key\": { \"one\": \"{count} band\", \"few\": \"{count} bands\", \"other\": \"...\" }",
 		"  (add \"plural\": \"total\" to count another input instead of {count}).",
 		"Inside a sentence, # is the number: \"Read {count, plural, one {# band} other {# bands}}\"",

@@ -172,6 +172,8 @@ describe('importPreset', () => {
 		);
 		expect(preset.filters).toEqual([]);
 		expect(preset.right?.filters).toHaveLength(1);
+		// No preamp in the text: one that fits the louder ear, for both, so the balance stays.
+		expect([preset.pregain, preset.right?.pregain]).toEqual([-3, -3]);
 	});
 
 	it('says whether a file is no preset at all or one with nothing usable', () => {

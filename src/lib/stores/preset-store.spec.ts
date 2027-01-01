@@ -171,6 +171,18 @@ describe('PresetStore', () => {
 			expect(eqStore.filters).toEqual([pk(1), pk(2)]);
 		});
 
+		it('keeps the EQ when a right-only preset meets a device with one EQ for both', async () => {
+			const { preset } = await store.importText(
+				'Channel: R\nFilter 1: ON PK Fc 1000 Hz Gain 3 dB Q 1',
+				'x.txt'
+			);
+			devicePeqStore.setConnected(fakeConnection(hardwareProfile('dac', { bandCount: 2 })), null);
+			eqStore.load({ filters: [pk(1), pk(2)], preamp: -2 });
+			await expect(store.apply(preset.id)).rejects.toMatchObject({ code: 'left-empty' });
+			expect(eqStore.filters).toEqual([pk(1), pk(2)]);
+			expect(store.current).toBeNull();
+		});
+
 		it('loads a one-list preset as one list, even onto a device that holds them apart', async () => {
 			eqStore.load({ filters: [pk(5), pk(6)] });
 			const saved = await store.saveCurrent('One');

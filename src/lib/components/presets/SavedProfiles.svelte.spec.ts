@@ -53,6 +53,15 @@ describe('SavedProfiles', () => {
 		expect(eqStore.preamp).toBe(-3);
 	});
 
+	it('says why a right-only preset did not load on a device with one EQ', async () => {
+		devicePeqStore.setConnected(fakeConnection(hardwareProfile('dac', { bandCount: 1 })), null);
+		await presetStore.importText('Channel: R\nFilter: ON PK Fc 100 Hz Gain 3 dB Q 1', 'Right.txt');
+		render(SavedProfiles);
+		await page.getByRole('button', { name: /^Right/ }).click();
+		await expect.poll(() => noticeStore.text).toMatch(/left channel has no bands/);
+		expect(eqStore.filters).toHaveLength(1);
+	});
+
 	it('deletes only once confirmed', async () => {
 		await presetStore.saveCurrent('Doomed');
 		render(SavedProfiles);

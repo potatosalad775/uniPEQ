@@ -108,6 +108,35 @@ describe('parseApo', () => {
 		expect(right?.preamp).toBe(0);
 	});
 
+	it('reads channels by number, and skips bands for other speakers only', () => {
+		const band = (freq: number) => `Filter: ON PK Fc ${freq} Hz Gain 3 dB Q 1`;
+		const { filters, preamp, right, skipped } = parseApo(
+			[
+				'Channel: 1',
+				'Preamp: -3 dB',
+				band(100),
+				'Channel: 2 C',
+				'Preamp: -3 dB',
+				band(2000),
+				'Channel: SUB 3',
+				'Preamp: -9 dB',
+				band(50)
+			].join('\n')
+		);
+		expect(filters.map((f) => f.freq)).toEqual([100]);
+		expect(right?.filters.map((f) => f.freq)).toEqual([2000]);
+		expect([preamp, right?.preamp]).toEqual([-3, -3]);
+		expect(skipped).toBe(1);
+	});
+
+	it('gives one list for both when the channels hold the same bands in another order', () => {
+		const a = 'Filter: ON PK Fc 100 Hz Gain 1 dB Q 1';
+		const b = 'Filter: ON PK Fc 1000 Hz Gain 1 dB Q 1';
+		const { filters, right } = parseApo(['Channel: L', a, b, 'Channel: R', b, a].join('\n'));
+		expect(filters.map((f) => f.freq)).toEqual([100, 1000]);
+		expect(right).toBeUndefined();
+	});
+
 	it('gives one list for both when the channel sections come out alike', () => {
 		const band = 'Filter 1: ON PK Fc 100 Hz Gain 1 dB Q 1';
 		expect(parseApo(`Channel: L\n${band}\nChannel: R\n${band}`)).toEqual({

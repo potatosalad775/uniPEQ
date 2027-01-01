@@ -1,21 +1,17 @@
 import type { BadgeTone } from '#lib/components/atoms/Badge.svelte';
 import type { PresetFit } from '#lib/device-peq/preset-fit.js';
-import type { PeqPreset } from '#lib/eq/model.js';
 import { PresetError } from '#lib/eq/preset-file.js';
 import * as m from '#lib/paraglide/messages.js';
 
 /** Each warning a load or import came with, after its own message. */
 export function withWarnings(
 	text: string,
-	w: { preset: PeqPreset; dropped: number; skipped?: number; leftOnly?: boolean }
+	w: { dropped: number; skipped?: number; leftOnly?: boolean }
 ): string {
 	const parts = [text];
 	if (w.dropped > 0) parts.push(m.presets_dropped_bands({ count: w.dropped }));
 	if (w.skipped) parts.push(m.presets_skipped_lines({ count: w.skipped }));
-	if (w.leftOnly) {
-		const empty = w.preset.filters.length === 0;
-		parts.push(empty ? m.presets_left_empty() : m.presets_left_only());
-	}
+	if (w.leftOnly) parts.push(m.presets_left_only());
 	return parts.join(' ');
 }
 
@@ -24,6 +20,7 @@ export function describePresetError(e: unknown): string {
 		if (e.code === 'not-a-preset') return m.presets_error_not_a_preset();
 		if (e.code === 'version') return m.presets_error_version();
 		if (e.code === 'empty') return m.presets_error_empty();
+		if (e.code === 'left-empty') return m.presets_left_empty();
 		return m.presets_error_invalid({ detail: e.message });
 	}
 	return m.presets_error_generic();

@@ -10,6 +10,7 @@
  */
 import { isKnownType, type FilterType as CapsFilterType } from '@potatosalad775/eqcaps-core';
 import { parseApo } from './eq-apo';
+import { derivePreamp } from './eq-preamp';
 import type { EqFilter, FilterType, PeqPreset } from './model';
 
 const V1_TYPES: Record<string, FilterType | null> = {
@@ -25,8 +26,8 @@ const V1_TYPES: Record<string, FilterType | null> = {
 	CQ: null
 };
 
-/** Why a file isn't a preset. */
-export type PresetErrorCode = 'not-a-preset' | 'version' | 'invalid' | 'empty';
+/** Why a file isn't a preset, or (`left-empty`) why a preset can't load on a one-EQ device. */
+export type PresetErrorCode = 'not-a-preset' | 'version' | 'invalid' | 'empty' | 'left-empty';
 
 export class PresetError extends Error {
 	override name = 'PresetError';
@@ -215,12 +216,16 @@ export function importPreset(text: string, fileName: string): ImportedPreset {
 			'no filters this app can use'
 		);
 	}
+	// Auto per channel would turn the ear with more boost down further than the other.
+	const pregain =
+		apo.preamp ??
+		(apo.right ? Math.min(derivePreamp(apo.filters), derivePreamp(apo.right.filters)) : 'auto');
 	const preset = createPreset({
 		name: fileName.replace(/\.(txt|json)$/i, '') || 'Imported',
 		filters: apo.filters,
-		pregain: apo.preamp ?? 'auto',
+		pregain,
 		...(apo.right
-			? { right: { filters: apo.right.filters, pregain: apo.right.preamp ?? 'auto' } }
+			? { right: { filters: apo.right.filters, pregain: apo.right.preamp ?? pregain } }
 			: {})
 	});
 	return { preset, dropped: 0, skipped: apo.skipped };
