@@ -148,6 +148,34 @@ describe('importPreset', () => {
 		expect(preset.pregain).toBe('auto');
 	});
 
+	it('imports text with a section per ear as a preset with its channels apart', () => {
+		const text = [
+			'Preamp: -3.4 dB',
+			'Channel: L',
+			'Filter 1: ON PK Fc 265 Hz Gain 3.4 dB Q 0.600',
+			'Channel: R',
+			'Filter 2: ON PK Fc 2296 Hz Gain 2.7 dB Q 3.400'
+		].join('\n');
+		const { preset, skipped } = importPreset(text, 'x.txt');
+		expect(skipped).toBe(0);
+		expect(preset).toMatchObject({
+			pregain: -3.4,
+			filters: [{ type: 'PK', freq: 265, gain: 3.4, q: 0.6 }],
+			right: { pregain: -3.4, filters: [{ type: 'PK', freq: 2296, gain: 2.7, q: 3.4 }] }
+		});
+	});
+
+	it('imports text with bands for the right ear only', () => {
+		const { preset } = importPreset(
+			'Channel: R\nFilter 1: ON PK Fc 1000 Hz Gain 3 dB Q 1',
+			'x.txt'
+		);
+		expect(preset.filters).toEqual([]);
+		expect(preset.right?.filters).toHaveLength(1);
+		// No preamp in the text: one that fits the louder ear, for both, so the balance stays.
+		expect([preset.pregain, preset.right?.pregain]).toEqual([-3, -3]);
+	});
+
 	it('says whether a file is no preset at all or one with nothing usable', () => {
 		expect(codeOf(() => importPreset('just some notes', 'notes.txt'))).toBe('not-a-preset');
 		expect(codeOf(() => importPreset('Filter 1: ON XX Fc 1 Hz Gain 1 dB Q 1', 'x.txt'))).toBe(

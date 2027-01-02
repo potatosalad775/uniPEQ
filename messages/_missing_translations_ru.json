@@ -92,6 +92,7 @@
 	"device_control_setting": "Changing the setting…",
 	"device_control_set": "Set {control} to {value}.",
 	"presets_left_only": "This device has one EQ for both channels, so the preset's left channel was loaded.",
+	"presets_left_empty": "This device has one EQ for both channels, and the preset's left channel has no bands, so none were loaded.",
 	"loading": "Loading",
 	"eq_field_type_value": "Tap again to type a value",
 	"eq_channel_left": "Left",

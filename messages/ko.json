@@ -204,6 +204,7 @@
 	"presets_exported": "{name}을(를) 내보냈습니다.",
 	"presets_dropped_bands": "밴드 {count}개는 이 앱에 없는 필터 유형이라 제외했습니다.",
 	"presets_left_only": "이 기기는 두 채널에 EQ가 하나뿐이라 프리셋의 왼쪽 채널을 불러왔습니다.",
+	"presets_left_empty": "이 기기는 두 채널에 EQ가 하나뿐인데 프리셋의 왼쪽 채널에 밴드가 없어 불러온 밴드가 없습니다.",
 	"presets_skipped_lines": "{count}줄은 사용할 수 없어 제외했습니다.",
 	"presets_error_not_a_preset": "uniPEQ 프리셋이나 Equalizer APO / AutoEq 텍스트 파일이 아닙니다.",
 	"presets_error_version": "더 새로운 버전의 uniPEQ에서 만든 프리셋입니다.",

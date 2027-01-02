@@ -14,6 +14,7 @@ import {
 	editedPreset,
 	importPreset,
 	parsePreset,
+	PresetError,
 	presetJson,
 	type ImportedPreset,
 	type ParsedPreset
@@ -76,7 +77,7 @@ export class PresetStore {
 	 * Replace the EQ with a stored preset, as one undoable step. With auto-write on, the device
 	 * follows (after a review when it can't hold the preset as it is). A preset's right channel
 	 * loads apart only onto a device that holds its channels apart; any other gets the left one for
-	 * both, and `leftOnly` says so.
+	 * both, and `leftOnly` says so; with no bands on the left, it throws and the EQ stays.
 	 */
 	async apply(id: string): Promise<ParsedPreset & { leftOnly: boolean }> {
 		const parsed = await this.load(id);
@@ -86,6 +87,9 @@ export class PresetStore {
 		const profile = devicePeqStore.knownDevice?.profile;
 		const pad = (list: EqFilter[]) => (profile ? padToBandCount(list, profile) : list);
 		const apart = !!right && devicePeqStore.perChannel;
+		if (right?.filters.length && !filters.length && !apart) {
+			throw new PresetError('left-empty', 'the left channel has no bands');
+		}
 		eqStore.load({
 			filters: pad(filters),
 			preamp: pregain,

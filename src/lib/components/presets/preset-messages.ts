@@ -20,6 +20,7 @@ export function describePresetError(e: unknown): string {
 		if (e.code === 'not-a-preset') return m.presets_error_not_a_preset();
 		if (e.code === 'version') return m.presets_error_version();
 		if (e.code === 'empty') return m.presets_error_empty();
+		if (e.code === 'left-empty') return m.presets_left_empty();
 		return m.presets_error_invalid({ detail: e.message });
 	}
 	return m.presets_error_generic();
